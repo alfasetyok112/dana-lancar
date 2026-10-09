@@ -10,33 +10,132 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as PenerimaRouteImport } from './routes/penerima'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminDistribusiRouteImport } from './routes/admin.distribusi'
+import { Route as AdminPenerimaRouteImport } from './routes/admin.penerima'
+import { Route as PenerimaIndexRouteImport } from './routes/penerima.index'
+import { Route as PenerimaLaporRouteImport } from './routes/penerima.lapor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PenerimaRoute = PenerimaRouteImport.update({
+  id: '/penerima',
+  path: '/penerima',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDistribusiRoute = AdminDistribusiRouteImport.update({
+  id: '/distribusi',
+  path: '/distribusi',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPenerimaRoute = AdminPenerimaRouteImport.update({
+  id: '/penerima',
+  path: '/penerima',
+  getParentRoute: () => AdminRoute,
+} as any)
+const PenerimaIndexRoute = PenerimaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PenerimaRoute,
+} as any)
+const PenerimaLaporRoute = PenerimaLaporRouteImport.update({
+  id: '/lapor',
+  path: '/lapor',
+  getParentRoute: () => PenerimaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/audit': typeof AuditRoute
+  '/penerima': typeof PenerimaRouteWithChildren
+  '/admin/distribusi': typeof AdminDistribusiRoute
+  '/admin/penerima': typeof AdminPenerimaRoute
+  '/penerima/lapor': typeof PenerimaLaporRoute
+  '/admin/': typeof AdminIndexRoute
+  '/penerima/': typeof PenerimaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/audit': typeof AuditRoute
+  '/admin/distribusi': typeof AdminDistribusiRoute
+  '/admin/penerima': typeof AdminPenerimaRoute
+  '/penerima/lapor': typeof PenerimaLaporRoute
+  '/admin': typeof AdminIndexRoute
+  '/penerima': typeof PenerimaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/audit': typeof AuditRoute
+  '/penerima': typeof PenerimaRouteWithChildren
+  '/admin/distribusi': typeof AdminDistribusiRoute
+  '/admin/penerima': typeof AdminPenerimaRoute
+  '/penerima/lapor': typeof PenerimaLaporRoute
+  '/admin/': typeof AdminIndexRoute
+  '/penerima/': typeof PenerimaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/audit'
+    | '/penerima'
+    | '/admin/distribusi'
+    | '/admin/penerima'
+    | '/penerima/lapor'
+    | '/admin/'
+    | '/penerima/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/audit'
+    | '/admin/distribusi'
+    | '/admin/penerima'
+    | '/penerima/lapor'
+    | '/admin'
+    | '/penerima'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/audit'
+    | '/penerima'
+    | '/admin/distribusi'
+    | '/admin/penerima'
+    | '/penerima/lapor'
+    | '/admin/'
+    | '/penerima/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AuditRoute: typeof AuditRoute
+  PenerimaRoute: typeof PenerimaRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +147,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/penerima': {
+      id: '/penerima'
+      path: '/penerima'
+      fullPath: '/penerima'
+      preLoaderRoute: typeof PenerimaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/distribusi': {
+      id: '/admin/distribusi'
+      path: '/distribusi'
+      fullPath: '/admin/distribusi'
+      preLoaderRoute: typeof AdminDistribusiRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/penerima': {
+      id: '/admin/penerima'
+      path: '/penerima'
+      fullPath: '/admin/penerima'
+      preLoaderRoute: typeof AdminPenerimaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/penerima/': {
+      id: '/penerima/'
+      path: '/'
+      fullPath: '/penerima/'
+      preLoaderRoute: typeof PenerimaIndexRouteImport
+      parentRoute: typeof PenerimaRoute
+    }
+    '/penerima/lapor': {
+      id: '/penerima/lapor'
+      path: '/lapor'
+      fullPath: '/penerima/lapor'
+      preLoaderRoute: typeof PenerimaLaporRouteImport
+      parentRoute: typeof PenerimaRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminDistribusiRoute: typeof AdminDistribusiRoute
+  AdminPenerimaRoute: typeof AdminPenerimaRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminDistribusiRoute: AdminDistribusiRoute,
+  AdminPenerimaRoute: AdminPenerimaRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
+interface PenerimaRouteChildren {
+  PenerimaLaporRoute: typeof PenerimaLaporRoute
+  PenerimaIndexRoute: typeof PenerimaIndexRoute
+}
+
+const PenerimaRouteChildren: PenerimaRouteChildren = {
+  PenerimaLaporRoute: PenerimaLaporRoute,
+  PenerimaIndexRoute: PenerimaIndexRoute,
+}
+
+const PenerimaRouteWithChildren = PenerimaRoute._addFileChildren(
+  PenerimaRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AuditRoute: AuditRoute,
+  PenerimaRoute: PenerimaRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,124 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useAidWallet } from "@/hooks/useAidWallet";
+import { useKonfirmasi } from "@/hooks/useKonfirmasi";
+import { myDistribusi } from "@/lib/aidtrace.functions";
+import { StatusBadge } from "@/components/StatusBadge";
+import { explorerTx, rupiah, shortId } from "@/lib/solana";
+import type { Distribusi } from "@/types";
+
+export const Route = createFileRoute("/penerima/")({
+  head: () => ({
+    meta: [
+      { title: "Distribusi Saya — AidTrace" },
+      { name: "description", content: "Lihat dan konfirmasi dana bantuan yang Anda terima." },
+      { property: "og:title", content: "Distribusi Saya — AidTrace" },
+      { property: "og:description", content: "Konfirmasi dana bantuan dengan tanda tangan wallet." },
+    ],
+  }),
+  component: DistribusiSaya,
+});
+
+export function useMyDistribusi() {
+  const w = useAidWallet();
+  return useQuery({
+    queryKey: ["my-distribusi", w.address],
+    queryFn: () => myDistribusi({ data: { wallet: w.address ?? "" } }),
+    enabled: !!w.address,
+  });
+}
+
+function DistribusiSaya() {
+  const q = useMyDistribusi();
+  const navigate = useNavigate();
+  const { kirim, busy } = useKonfirmasi();
+  const [pilih, setPilih] = useState<Distribusi | null>(null);
+
+  async function konfirmasi() {
+    if (!pilih) return;
+    try {
+      await kirim(pilih, "utuh", pilih.nominal);
+      toast.success("Terima kasih! Konfirmasi tercatat di Solana devnet.");
+      setPilih(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal konfirmasi");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-4">
+      <h1 className="text-2xl font-extrabold">Distribusi Saya</h1>
+      {q.isLoading && <p className="text-muted-foreground">Memuat…</p>}
+      {q.data?.length === 0 && <p className="rounded-xl border bg-card p-6 text-center text-muted-foreground">Belum ada distribusi untuk wallet ini.</p>}
+      {(q.data ?? []).map((d) => (
+        <div key={d.id} className="rounded-2xl border bg-card p-5 shadow-soft">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-semibold text-muted-foreground">{d.tahap} · ID {shortId(d.id)}</p>
+              <p className="text-3xl font-extrabold">{rupiah(d.nominal)}</p>
+              {d.status === "selisih" && (
+                <p className="font-semibold text-destructive">Anda melaporkan menerima {rupiah(d.nominal_diterima ?? 0)}</p>
+              )}
+            </div>
+            <StatusBadge status={d.status} />
+          </div>
+          {d.status === "menunggu" ? (
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <Button size="lg" className="h-14 bg-success text-base font-bold text-success-foreground hover:bg-success/90" onClick={() => setPilih(d)}>
+                Saya Terima Utuh
+              </Button>
+              <Button size="lg" variant="outline" className="h-14 border-2 border-destructive text-base font-bold text-destructive hover:bg-destructive/5"
+                onClick={() => navigate({ to: "/penerima/lapor", search: { id: d.id } })}>
+                Nominal Tidak Sesuai
+              </Button>
+            </div>
+          ) : (
+            d.tx_signature && (
+              <a href={explorerTx(d.tx_signature)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary underline">
+                Lihat bukti di Solana Explorer <ExternalLink className="h-4 w-4" />
+              </a>
+            )
+          )}
+        </div>
+      ))}
+      <p className="text-sm text-muted-foreground">
+        Butuh SOL devnet untuk biaya transaksi? Minta gratis di <a className="font-semibold text-primary underline" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>. <Link to="/audit" className="underline">Audit publik</Link>
+      </p>
+
+      <Dialog open={!!pilih} onOpenChange={(o) => !o && !busy && setPilih(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Konfirmasi penerimaan</DialogTitle>
+            <DialogDescription>Periksa ringkasan sebelum wallet menandatangani.</DialogDescription>
+          </DialogHeader>
+          {pilih && (
+            <dl className="grid grid-cols-2 gap-y-2 text-base">
+              <dt className="text-muted-foreground">Nominal</dt><dd className="font-bold">{rupiah(pilih.nominal)}</dd>
+              <dt className="text-muted-foreground">Tahap</dt><dd className="font-bold">{pilih.tahap}</dd>
+              <dt className="text-muted-foreground">Jaringan</dt><dd className="font-bold">Solana Devnet</dd>
+              <dt className="text-muted-foreground">Pernyataan</dt><dd className="font-bold text-success">Diterima utuh</dd>
+            </dl>
+          )}
+          <p className="text-sm text-muted-foreground">Wallet akan meminta persetujuan transaksi kecil (biaya devnet, bukan uang asli). Tidak pernah meminta seed phrase.</p>
+          <DialogFooter>
+            <Button size="lg" className="h-12 w-full bg-success font-bold text-success-foreground hover:bg-success/90" disabled={busy} onClick={konfirmasi}>
+              {busy ? "Menunggu tanda tangan…" : "Tanda Tangani"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
