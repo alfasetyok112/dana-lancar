@@ -1,0 +1,44 @@
+import { z } from "zod";
+
+// Shared by browser forms and server functions.
+export const walletSchema = z
+  .string()
+  .trim()
+  .regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, "Alamat wallet Solana tidak valid");
+
+export const TAHAP = ["Tahap 1", "Tahap 2", "Tahap 3"] as const;
+
+export const authSchema = z.object({
+  wallet: walletSchema,
+  message: z.string().min(10).max(500),
+  signature: z.string().min(40).max(120),
+});
+
+export const penerimaSchema = z.object({
+  id: z.string().uuid().optional(),
+  nama_dummy: z.string().trim().min(2, "Nama minimal 2 huruf").max(60),
+  wallet_address: walletSchema,
+  status_verifikasi: z.enum(["belum", "terverifikasi"]),
+});
+export type PenerimaInput = z.infer<typeof penerimaSchema>;
+
+export const distribusiSchema = z.object({
+  penerima_id: z.string().uuid("Pilih penerima"),
+  nominal: z.number().int("Nominal harus bulat").positive("Nominal harus lebih dari 0").max(1_000_000_000),
+  tahap: z.enum(TAHAP),
+});
+export type DistribusiInput = z.infer<typeof distribusiSchema>;
+
+export const laporSchema = z.object({
+  nominal_diterima: z.number().int().min(0, "Nominal tidak boleh minus").max(1_000_000_000),
+  catatan: z.string().trim().max(280, "Catatan maksimal 280 huruf"),
+});
+
+export const konfirmasiSchema = z.object({
+  distribusi_id: z.string().uuid(),
+  wallet: walletSchema,
+  tx_signature: z.string().min(40).max(120),
+  jenis: z.enum(["utuh", "selisih"]),
+  nominal_diterima: z.number().int().min(0).max(1_000_000_000).optional(),
+  catatan: z.string().trim().max(280).optional(),
+});

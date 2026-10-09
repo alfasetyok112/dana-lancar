@@ -1,0 +1,52 @@
+export type Role = "admin" | "penerima" | "publik";
+export type StatusDistribusi = "menunggu" | "diterima_utuh" | "selisih";
+export type StatusVerifikasi = "belum" | "terverifikasi";
+
+export interface Penerima {
+  id: string;
+  nama_dummy: string;
+  wallet_address: string;
+  status_verifikasi: StatusVerifikasi;
+  created_at: string;
+}
+
+export interface Distribusi {
+  id: string;
+  penerima_id: string;
+  nominal: number;
+  tahap: string;
+  hash: string;
+  status: StatusDistribusi;
+  nominal_diterima: number | null;
+  catatan: string | null;
+  tx_signature: string | null;
+  confirmed_at: string | null;
+  created_at: string;
+}
+
+export interface DistribusiAdmin extends Distribusi {
+  nama_dummy: string;
+}
+
+export interface AdminLog {
+  id: string;
+  actor_wallet: string;
+  aksi: string;
+  detail: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface AuthPayload {
+  wallet: string;
+  message: string;
+  signature: string;
+}
+
+export interface Statistik {
+  total: number;
+  menunggu: number;
+  diterima_utuh: number;
+  selisih: number;
+  totalNominal: number;
+  totalDiterima: number;
+}
