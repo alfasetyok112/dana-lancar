@@ -14,7 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      admin_log: {
+        Row: {
+          actor_wallet: string
+          aksi: string
+          created_at: string
+          detail: Json
+          id: string
+        }
+        Insert: {
+          actor_wallet: string
+          aksi: string
+          created_at?: string
+          detail?: Json
+          id?: string
+        }
+        Update: {
+          actor_wallet?: string
+          aksi?: string
+          created_at?: string
+          detail?: Json
+          id?: string
+        }
+        Relationships: []
+      }
+      admin_wallets: {
+        Row: {
+          created_at: string
+          wallet: string
+        }
+        Insert: {
+          created_at?: string
+          wallet: string
+        }
+        Update: {
+          created_at?: string
+          wallet?: string
+        }
+        Relationships: []
+      }
+      distribusi: {
+        Row: {
+          catatan: string | null
+          confirmed_at: string | null
+          created_at: string
+          hash: string
+          id: string
+          nominal: number
+          nominal_diterima: number | null
+          penerima_id: string
+          salt: string
+          status: Database["public"]["Enums"]["status_distribusi"]
+          tahap: string
+          tx_signature: string | null
+        }
+        Insert: {
+          catatan?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          hash: string
+          id?: string
+          nominal: number
+          nominal_diterima?: number | null
+          penerima_id: string
+          salt: string
+          status?: Database["public"]["Enums"]["status_distribusi"]
+          tahap: string
+          tx_signature?: string | null
+        }
+        Update: {
+          catatan?: string | null
+          confirmed_at?: string | null
+          created_at?: string
+          hash?: string
+          id?: string
+          nominal?: number
+          nominal_diterima?: number | null
+          penerima_id?: string
+          salt?: string
+          status?: Database["public"]["Enums"]["status_distribusi"]
+          tahap?: string
+          tx_signature?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribusi_penerima_id_fkey"
+            columns: ["penerima_id"]
+            isOneToOne: false
+            referencedRelation: "penerima"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      penerima: {
+        Row: {
+          created_at: string
+          id: string
+          nama_dummy: string
+          status_verifikasi: Database["public"]["Enums"]["status_verifikasi"]
+          wallet_address: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nama_dummy: string
+          status_verifikasi?: Database["public"]["Enums"]["status_verifikasi"]
+          wallet_address: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nama_dummy?: string
+          status_verifikasi?: Database["public"]["Enums"]["status_verifikasi"]
+          wallet_address?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +138,8 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      status_distribusi: "menunggu" | "diterima_utuh" | "selisih"
+      status_verifikasi: "belum" | "terverifikasi"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +266,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      status_distribusi: ["menunggu", "diterima_utuh", "selisih"],
+      status_verifikasi: ["belum", "terverifikasi"],
+    },
   },
 } as const
