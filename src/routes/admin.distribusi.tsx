@@ -38,7 +38,7 @@ function CatatDistribusi() {
 
   async function simpan() {
     const parsed = distribusiSchema.safeParse({ penerima_id: penerimaId, nominal: Number(nominal.replace(/\D/g, "")), tahap });
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Data tidak valid");
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Data tidak valid"); return; }
     setSaving(true);
     try {
       const r = await adminCreateDistribusi({ data: { auth: await getAuth(), distribusi: parsed.data } });

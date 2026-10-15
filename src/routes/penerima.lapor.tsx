@@ -55,8 +55,8 @@ function LaporSelisih() {
   async function lapor() {
     if (!d) return;
     const parsed = laporSchema.safeParse({ nominal_diterima: Number(nominal.replace(/\D/g, "")), catatan });
-    if (!parsed.success || nominal.trim() === "") return toast.error(parsed.error?.issues[0]?.message ?? "Isi nominal yang diterima");
-    if (parsed.data.nominal_diterima === d.nominal) return toast.error("Nominal sama dengan tercatat. Gunakan tombol Saya Terima Utuh.");
+    if (!parsed.success || nominal.trim() === "") { toast.error(parsed.error?.issues[0]?.message ?? "Isi nominal yang diterima"); return; }
+    if (parsed.data.nominal_diterima === d.nominal) { toast.error("Nominal sama dengan tercatat. Gunakan tombol Saya Terima Utuh."); return; }
     try {
       await kirim(d, "selisih", parsed.data.nominal_diterima, parsed.data.catatan || undefined);
       setSelesai(true);
