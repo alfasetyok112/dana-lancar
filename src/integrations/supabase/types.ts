@@ -20,6 +20,7 @@ export type Database = {
           aksi: string
           created_at: string
           detail: Json
+          hash: string | null
           id: string
         }
         Insert: {
@@ -27,6 +28,7 @@ export type Database = {
           aksi: string
           created_at?: string
           detail?: Json
+          hash?: string | null
           id?: string
         }
         Update: {
@@ -34,6 +36,7 @@ export type Database = {
           aksi?: string
           created_at?: string
           detail?: Json
+          hash?: string | null
           id?: string
         }
         Relationships: []
@@ -53,6 +56,39 @@ export type Database = {
         }
         Relationships: []
       }
+      anchor_harian: {
+        Row: {
+          admin_wallet: string
+          batch_hash: string
+          created_at: string
+          id: string
+          jumlah_record: number
+          log_hash: string
+          tanggal: string
+          tx_signature: string
+        }
+        Insert: {
+          admin_wallet: string
+          batch_hash: string
+          created_at?: string
+          id?: string
+          jumlah_record: number
+          log_hash: string
+          tanggal: string
+          tx_signature: string
+        }
+        Update: {
+          admin_wallet?: string
+          batch_hash?: string
+          created_at?: string
+          id?: string
+          jumlah_record?: number
+          log_hash?: string
+          tanggal?: string
+          tx_signature?: string
+        }
+        Relationships: []
+      }
       distribusi: {
         Row: {
           catatan: string | null
@@ -62,6 +98,7 @@ export type Database = {
           id: string
           nominal: number
           nominal_diterima: number | null
+          nonce: string
           penerima_id: string
           salt: string
           status: Database["public"]["Enums"]["status_distribusi"]
@@ -76,6 +113,7 @@ export type Database = {
           id?: string
           nominal: number
           nominal_diterima?: number | null
+          nonce?: string
           penerima_id: string
           salt: string
           status?: Database["public"]["Enums"]["status_distribusi"]
@@ -90,6 +128,7 @@ export type Database = {
           id?: string
           nominal?: number
           nominal_diterima?: number | null
+          nonce?: string
           penerima_id?: string
           salt?: string
           status?: Database["public"]["Enums"]["status_distribusi"]
@@ -108,23 +147,29 @@ export type Database = {
       }
       penerima: {
         Row: {
+          alamat_dummy: string | null
           created_at: string
           id: string
           nama_dummy: string
+          no_hp_dummy: string | null
           status_verifikasi: Database["public"]["Enums"]["status_verifikasi"]
           wallet_address: string
         }
         Insert: {
+          alamat_dummy?: string | null
           created_at?: string
           id?: string
           nama_dummy: string
+          no_hp_dummy?: string | null
           status_verifikasi?: Database["public"]["Enums"]["status_verifikasi"]
           wallet_address: string
         }
         Update: {
+          alamat_dummy?: string | null
           created_at?: string
           id?: string
           nama_dummy?: string
+          no_hp_dummy?: string | null
           status_verifikasi?: Database["public"]["Enums"]["status_verifikasi"]
           wallet_address?: string
         }
