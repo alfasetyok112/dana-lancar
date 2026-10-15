@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { publicAudit } from "@/lib/aidtrace.functions";
 import { StatCard } from "@/components/StatCard";
 import { StatusBadge } from "@/components/StatusBadge";
-import { buildMemo, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
+import { buildMemo, buildMemoV1, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
 import { TAHAP } from "@/schemas";
 import type { Distribusi, StatusDistribusi } from "@/types";
 
@@ -54,13 +54,14 @@ function AuditPublik() {
     setChecking(true);
     try {
       const tx = await fetchMemoTx(r.tx_signature);
-      const expected = buildMemo({
+      const base = {
         id: r.id,
         hash: r.hash,
-        jenis: r.status === "selisih" ? "selisih" : "utuh",
+        jenis: r.status === "selisih" ? ("selisih" as const) : ("utuh" as const),
         nominal: r.status === "selisih" ? (r.nominal_diterima ?? 0) : r.nominal,
-      });
-      setCek({ ditemukan: true, record: r, onchain: tx.ok, memoCocok: tx.memo === expected, memo: tx.memo });
+      };
+      const cocok = tx.memo === buildMemo({ ...base, tahap: r.tahap, nonce: r.nonce }) || tx.memo === buildMemoV1(base);
+      setCek({ ditemukan: true, record: r, onchain: tx.ok, memoCocok: cocok, memo: tx.memo });
     } finally {
       setChecking(false);
     }
@@ -71,7 +72,7 @@ function AuditPublik() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold">Audit Publik</h1>
-        <p className="text-muted-foreground">Tanpa login. Identitas penerima tidak ditampilkan — hanya UUID pendek.</p>
+        <p className="text-muted-foreground">Tanpa login. Identitas penerima tidak ditampilkan — hanya ID distribusi pendek, tanpa nama atau wallet.</p>
       </div>
 
       {s && (

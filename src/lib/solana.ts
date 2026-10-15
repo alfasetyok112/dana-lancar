@@ -17,13 +17,30 @@ export function shortAddr(a: string): string {
 
 export type JenisKonfirmasi = "utuh" | "selisih";
 
+/**
+ * Confirmation memo (on-chain). Contains only non-identifying data:
+ * cluster, distribusi id, salted hash, tahap, status, nominal, one-time nonce.
+ * Never put names, NIK, addresses, phone numbers or wallet↔identity mapping here.
+ */
 export function buildMemo(p: {
   id: string;
   hash: string;
+  tahap: string;
   jenis: JenisKonfirmasi;
   nominal: number;
+  nonce: string;
 }): string {
+  return `AidTrace|v2|${CLUSTER}|${p.id}|${p.hash}|${p.tahap}|${p.jenis === "utuh" ? "UTUH" : "SELISIH"}|${p.nominal}|${p.nonce}`;
+}
+
+/** Pre-nonce memo format, only used so the audit page can still verify older records. */
+export function buildMemoV1(p: { id: string; hash: string; jenis: JenisKonfirmasi; nominal: number }): string {
   return `AidTrace|v1|${p.id}|${p.hash}|${p.jenis === "utuh" ? "UTUH" : "SELISIH"}|${p.nominal}`;
+}
+
+/** Daily anchor memo: Merkle root of distribution hashes + latest admin-log chain hash. */
+export function anchorMemo(p: { tanggal: string; batchHash: string; logHash: string; jumlah: number }): string {
+  return `AidTrace|anchor|${CLUSTER}|${p.tanggal}|${p.jumlah}|${p.batchHash}|${p.logHash}`;
 }
 
 export function loginMessage(wallet: string): string {
