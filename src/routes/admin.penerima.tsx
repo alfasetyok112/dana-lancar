@@ -37,7 +37,7 @@ function KelolaPenerima() {
 
   async function simpan() {
     const parsed = penerimaSchema.safeParse(form);
-    if (!parsed.success) return toast.error(parsed.error.issues[0]?.message ?? "Data tidak valid");
+    if (!parsed.success) { toast.error(parsed.error.issues[0]?.message ?? "Data tidak valid"); return; }
     setSaving(true);
     try {
       await adminSavePenerima({ data: { auth: await getAuth(), penerima: parsed.data } });

@@ -32,7 +32,7 @@ export interface AdminLog {
   id: string;
   actor_wallet: string;
   aksi: string;
-  detail: Record<string, unknown>;
+  detail: Record<string, string | number | boolean | null>;
   created_at: string;
 }
 

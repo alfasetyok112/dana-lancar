@@ -112,7 +112,7 @@ export const adminDashboard = createServerFn({ method: "POST" })
     return {
       stats: stats(rows),
       terbaru: rows.slice(0, 10).map((r) => ({ ...r, nama_dummy: nama.get(r.penerima_id) ?? "-" })),
-      log: (log.data ?? []).map((l) => ({ ...l, detail: (l.detail ?? {}) as Record<string, unknown> })),
+      log: (log.data ?? []).map((l) => ({ ...l, detail: (l.detail ?? {}) as AdminLog["detail"] })),
     };
   });
 
