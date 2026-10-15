@@ -23,3 +23,17 @@ export function hashDistribusi(p: {
 }): Promise<string> {
   return sha256Hex([p.id, p.penerima_id, p.nominal, p.tahap, p.salt].join("|"));
 }
+
+/** Merkle root (SHA-256, duplicate last node on odd levels). Empty list → hash of "". */
+export async function merkleRoot(leaves: string[]): Promise<string> {
+  if (leaves.length === 0) return sha256Hex("");
+  let level = leaves;
+  while (level.length > 1) {
+    const next: string[] = [];
+    for (let i = 0; i < level.length; i += 2) {
+      next.push(await sha256Hex(level[i] + (level[i + 1] ?? level[i])));
+    }
+    level = next;
+  }
+  return level[0];
+}

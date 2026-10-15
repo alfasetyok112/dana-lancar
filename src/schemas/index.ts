@@ -18,6 +18,8 @@ export const penerimaSchema = z.object({
   id: z.string().uuid().optional(),
   nama_dummy: z.string().trim().min(2, "Nama minimal 2 huruf").max(60),
   wallet_address: walletSchema,
+  alamat_dummy: z.string().trim().max(120).optional(),
+  no_hp_dummy: z.string().trim().max(20).regex(/^[0-9+ -]*$/, "No. HP hanya angka").optional(),
   status_verifikasi: z.enum(["belum", "terverifikasi"]),
 });
 export type PenerimaInput = z.infer<typeof penerimaSchema>;
@@ -35,10 +37,16 @@ export const laporSchema = z.object({
 });
 
 export const konfirmasiSchema = z.object({
+  auth: authSchema,
   distribusi_id: z.string().uuid(),
-  wallet: walletSchema,
   tx_signature: z.string().min(40).max(120),
   jenis: z.enum(["utuh", "selisih"]),
   nominal_diterima: z.number().int().min(0).max(1_000_000_000).optional(),
   catatan: z.string().trim().max(280).optional(),
+});
+
+export const anchorSchema = z.object({
+  auth: authSchema,
+  tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  tx_signature: z.string().min(40).max(120),
 });

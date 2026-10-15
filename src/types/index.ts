@@ -6,13 +6,16 @@ export interface Penerima {
   id: string;
   nama_dummy: string;
   wallet_address: string;
+  alamat_dummy: string | null;
+  no_hp_dummy: string | null;
   status_verifikasi: StatusVerifikasi;
   created_at: string;
 }
 
+/** Distribution as shown outside the admin area: no recipient UUID, name, or wallet. */
 export interface Distribusi {
   id: string;
-  penerima_id: string;
+  nonce: string;
   nominal: number;
   tahap: string;
   hash: string;
@@ -32,6 +35,7 @@ export interface AdminLog {
   id: string;
   actor_wallet: string;
   aksi: string;
+  hash: string | null;
   detail: Record<string, string | number | boolean | null>;
   created_at: string;
 }

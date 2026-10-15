@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useAidWallet } from "@/hooks/useAidWallet";
+import { useWalletAuth } from "@/hooks/useWalletAuth";
 import { useKonfirmasi } from "@/hooks/useKonfirmasi";
 import { myDistribusi } from "@/lib/aidtrace.functions";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -32,10 +32,10 @@ export const Route = createFileRoute("/penerima/")({
 });
 
 export function useMyDistribusi() {
-  const w = useAidWallet();
+  const { wallet: w, getAuth } = useWalletAuth();
   return useQuery({
     queryKey: ["my-distribusi", w.address],
-    queryFn: () => myDistribusi({ data: { wallet: w.address ?? "" } }),
+    queryFn: async () => myDistribusi({ data: await getAuth() }),
     enabled: !!w.address,
   });
 }
