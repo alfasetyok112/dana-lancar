@@ -31,9 +31,10 @@ export async function merkleRoot(leaves: string[]): Promise<string> {
   while (level.length > 1) {
     const next: string[] = [];
     for (let i = 0; i < level.length; i += 2) {
-      next.push(await sha256Hex(level[i] + (level[i + 1] ?? level[i])));
+      const a = level[i] ?? "";
+      next.push(await sha256Hex(a + (level[i + 1] ?? a)));
     }
     level = next;
   }
-  return level[0];
+  return level[0] ?? "";
 }

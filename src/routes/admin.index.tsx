@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Anchor as AnchorIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useWalletAuth } from "@/hooks/useWalletAuth";
-import { adminDashboard } from "@/lib/aidtrace.functions";
+import { adminAnchorPreview, adminDashboard, adminSimpanAnchor } from "@/lib/aidtrace.functions";
 import { StatCard } from "@/components/StatCard";
 import { StatusBadge } from "@/components/StatusBadge";
-import { rupiah, shortAddr, shortId } from "@/lib/solana";
+import { anchorMemo, explorerTx, rupiah, shortAddr, shortId } from "@/lib/solana";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -21,6 +25,27 @@ export const Route = createFileRoute("/admin/")({
 
 function AdminDashboard() {
   const { getAuth, wallet } = useWalletAuth();
+  const qc = useQueryClient();
+  const [anchoring, setAnchoring] = useState(false);
+  const [anchorTx, setAnchorTx] = useState<string | null>(null);
+
+  async function anchorHariIni() {
+    setAnchoring(true);
+    try {
+      const auth = await getAuth();
+      const tanggal = new Date().toISOString().slice(0, 10);
+      const a = await adminAnchorPreview({ data: { auth, tanggal } });
+      const sig = await wallet.sendMemo(anchorMemo(a));
+      await adminSimpanAnchor({ data: { auth, tanggal, tx_signature: sig } });
+      setAnchorTx(sig);
+      toast.success(`Anchor ${tanggal} tercatat (${a.jumlah} record)`);
+      await qc.invalidateQueries({ queryKey: ["admin-dashboard"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal anchor");
+    } finally {
+      setAnchoring(false);
+    }
+  }
   const q = useQuery({
     queryKey: ["admin-dashboard", wallet.address],
     queryFn: async () => adminDashboard({ data: await getAuth() }),
@@ -37,7 +62,15 @@ function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold">Dashboard Admin</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-extrabold">Dashboard Admin</h1>
+        <div className="flex flex-col items-end gap-1">
+          <Button size="lg" className="h-12 font-bold" disabled={anchoring} onClick={anchorHariIni}>
+            <AnchorIcon className="h-5 w-5" /> {anchoring ? "Mengirim…" : "Anchor Hash Hari Ini"}
+          </Button>
+          {anchorTx && <a className="text-sm font-semibold text-primary underline" href={explorerTx(anchorTx)} target="_blank" rel="noreferrer">Lihat anchor di Explorer</a>}
+        </div>
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Total distribusi" value={stats.total} tone="primary" />
         <StatCard label="Dikonfirmasi utuh" value={stats.diterima_utuh} tone="success" />

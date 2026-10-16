@@ -54,3 +54,10 @@ export interface Statistik {
   totalNominal: number;
   totalDiterima: number;
 }
+
+export interface Anchor {
+  tanggal: string;
+  batchHash: string;
+  logHash: string;
+  jumlah: number;
+}
