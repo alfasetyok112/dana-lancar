@@ -71,7 +71,8 @@ export const adminSavePenerima = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { db, requireAdmin, logAksi } = await import("./aidtrace.server");
     const actor = await requireAdmin(data.auth);
-    const { id, ...fields } = data.penerima;
+    const { id, alamat_dummy, no_hp_dummy, ...rest } = data.penerima;
+    const fields = { ...rest, alamat_dummy: alamat_dummy || null, no_hp_dummy: no_hp_dummy || null };
     const res = id
       ? await db.from("penerima").update(fields).eq("id", id).select("id").single()
       : await db.from("penerima").insert(fields).select("id").single();
