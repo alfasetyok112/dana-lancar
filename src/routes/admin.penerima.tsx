@@ -101,7 +101,7 @@ function KelolaPenerima() {
                 <td>{p.nama_dummy}</td>
                 <td className="font-mono">{shortAddr(p.wallet_address)}</td>
                 <td>{p.status_verifikasi === "terverifikasi" ? <span className="font-semibold text-success">Terverifikasi</span> : <span className="text-muted-foreground">Belum</span>}</td>
-                <td><Button size="sm" variant="ghost" onClick={() => setForm({ id: p.id, nama_dummy: p.nama_dummy, wallet_address: p.wallet_address, status_verifikasi: p.status_verifikasi })}>Ubah</Button></td>
+                <td><Button size="sm" variant="ghost" onClick={() => setForm({ id: p.id, nama_dummy: p.nama_dummy, wallet_address: p.wallet_address, alamat_dummy: p.alamat_dummy ?? "", no_hp_dummy: p.no_hp_dummy ?? "", status_verifikasi: p.status_verifikasi })}>Ubah</Button></td>
               </tr>
             ))}
             {list.data?.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">Belum ada penerima.</td></tr>}
