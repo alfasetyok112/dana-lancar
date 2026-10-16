@@ -228,7 +228,11 @@ export const adminSimpanAnchor = createServerFn({ method: "POST" })
     if (!tx.ok || tx.signer !== actor || !tx.memo?.startsWith(`AidTrace|anchor|devnet|${data.tanggal}|`)) {
       throw new Error("Transaksi anchor di devnet tidak cocok");
     }
-    const [, , , , jumlah, batchHash, logHash] = tx.memo.split("|");
+    const parts = tx.memo.split("|");
+    const jumlah = parts[4] ?? "0";
+    const batchHash = parts[5] ?? "";
+    const logHash = parts[6] ?? "";
+    if (!batchHash || !logHash) throw new Error("Memo anchor tidak lengkap");
     const { error } = await db.from("anchor_harian").insert({
       tanggal: data.tanggal, batch_hash: batchHash, log_hash: logHash, jumlah_record: Number(jumlah),
       tx_signature: data.tx_signature, admin_wallet: actor,
