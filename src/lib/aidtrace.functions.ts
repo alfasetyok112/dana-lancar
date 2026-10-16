@@ -1,18 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
+  anchorSchema,
   authSchema,
   distribusiSchema,
   konfirmasiSchema,
   penerimaSchema,
   walletSchema,
 } from "@/schemas";
-import { buildMemo, fetchMemoTx } from "@/lib/solana";
-import { hashDistribusi, randomSaltHex } from "@/lib/hash";
-import type { AdminLog, Distribusi, DistribusiAdmin, Penerima, Role, Statistik } from "@/types";
+import { anchorMemo, buildMemo, fetchMemoTx } from "@/lib/solana";
+import { hashDistribusi, merkleRoot, randomSaltHex } from "@/lib/hash";
+import type { AdminLog, Anchor, Distribusi, DistribusiAdmin, Penerima, Role, Statistik } from "@/types";
 
 const PUBLIC_COLS =
-  "id, penerima_id, nominal, tahap, hash, status, nominal_diterima, catatan, tx_signature, confirmed_at, created_at";
+  "id, nonce, nominal, tahap, hash, status, nominal_diterima, catatan, tx_signature, confirmed_at, created_at";
 
 function stats(rows: Distribusi[]): Statistik {
   return {
@@ -103,7 +104,7 @@ export const adminDashboard = createServerFn({ method: "POST" })
     const { db, requireAdmin } = await import("./aidtrace.server");
     await requireAdmin(data);
     const [all, pen, log] = await Promise.all([
-      db.from("distribusi").select(PUBLIC_COLS).order("created_at", { ascending: false }),
+      db.from("distribusi").select(`${PUBLIC_COLS}, penerima_id`).order("created_at", { ascending: false }),
       db.from("penerima").select("id, nama_dummy"),
       db.from("admin_log").select("*").order("created_at", { ascending: false }).limit(15),
     ]);
@@ -111,16 +112,18 @@ export const adminDashboard = createServerFn({ method: "POST" })
     const nama = new Map((pen.data ?? []).map((p) => [p.id, p.nama_dummy]));
     return {
       stats: stats(rows),
-      terbaru: rows.slice(0, 10).map((r) => ({ ...r, nama_dummy: nama.get(r.penerima_id) ?? "-" })),
+      terbaru: rows.slice(0, 10).map(({ penerima_id, ...r }) => ({ ...r, nama_dummy: nama.get(penerima_id) ?? "-" })),
       log: (log.data ?? []).map((l) => ({ ...l, detail: (l.detail ?? {}) as AdminLog["detail"] })),
     };
   });
 
+/** Only returns rows owned by the wallet that signed the login message (no IDOR via wallet/ID input). */
 export const myDistribusi = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ wallet: walletSchema }).parse(d))
+  .inputValidator((d: unknown) => authSchema.parse(d))
   .handler(async ({ data }): Promise<Distribusi[]> => {
-    const { db } = await import("./aidtrace.server");
-    const { data: pen } = await db.from("penerima").select("id").eq("wallet_address", data.wallet).maybeSingle();
+    const { db, verifyWallet } = await import("./aidtrace.server");
+    const wallet = verifyWallet(data);
+    const { data: pen } = await db.from("penerima").select("id").eq("wallet_address", wallet).maybeSingle();
     if (!pen) return [];
     const { data: rows } = await db
       .from("distribusi")
@@ -134,22 +137,23 @@ export const myDistribusi = createServerFn({ method: "POST" })
 export const konfirmasiDistribusi = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => konfirmasiSchema.parse(d))
   .handler(async ({ data }) => {
-    const { db, logAksi } = await import("./aidtrace.server");
+    const { db, logAksi, verifyWallet } = await import("./aidtrace.server");
+    const wallet = verifyWallet(data.auth);
     const { data: row } = await db
       .from("distribusi")
-      .select("id, penerima_id, nominal, hash, status, penerima:penerima_id(wallet_address)")
+      .select("id, penerima_id, nominal, tahap, hash, nonce, status, penerima:penerima_id(wallet_address)")
       .eq("id", data.distribusi_id)
       .maybeSingle();
     if (!row) throw new Error("Distribusi tidak ditemukan");
     if (row.status !== "menunggu") throw new Error("Distribusi ini sudah dikonfirmasi");
     const ownerWallet = (row.penerima as { wallet_address: string } | null)?.wallet_address;
-    if (ownerWallet !== data.wallet) throw new Error("Wallet bukan pemilik distribusi ini");
+    if (ownerWallet !== wallet) throw new Error("Wallet bukan pemilik distribusi ini");
 
     const nominal = data.jenis === "utuh" ? row.nominal : (data.nominal_diterima ?? -1);
     if (data.jenis === "selisih" && (nominal < 0 || nominal === row.nominal)) {
       throw new Error("Nominal laporan harus berbeda dari nominal tercatat");
     }
-    const expected = buildMemo({ id: row.id, hash: row.hash, jenis: data.jenis, nominal });
+    const expected = buildMemo({ id: row.id, hash: row.hash, tahap: row.tahap, jenis: data.jenis, nominal, nonce: row.nonce });
 
     let tx = await fetchMemoTx(data.tx_signature);
     for (let i = 0; i < 4 && !tx.memo; i++) {
@@ -171,8 +175,8 @@ export const konfirmasiDistribusi = createServerFn({ method: "POST" })
       })
       .eq("id", row.id)
       .eq("status", "menunggu");
-    if (error) throw new Error(error.message);
-    await logAksi(data.wallet, data.jenis === "utuh" ? "konfirmasi_utuh" : "lapor_selisih", {
+    if (error) throw new Error(error.code === "23505" ? "Signature transaksi sudah pernah dipakai" : error.message);
+    await logAksi(wallet, data.jenis === "utuh" ? "konfirmasi_utuh" : "lapor_selisih", {
       distribusi_id: row.id,
       tx: data.tx_signature,
     });
@@ -187,3 +191,48 @@ export const publicAudit = createServerFn({ method: "GET" }).handler(
     return { rows, stats: stats(rows) };
   },
 );
+
+async function hitungAnchor(tanggal: string): Promise<Anchor> {
+  const { db } = await import("./aidtrace.server");
+  const start = `${tanggal}T00:00:00.000Z`;
+  const end = new Date(Date.parse(start) + 86_400_000).toISOString();
+  const [dist, log] = await Promise.all([
+    db.from("distribusi").select("hash").gte("created_at", start).lt("created_at", end).order("created_at").order("id"),
+    db.from("admin_log").select("hash").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  const leaves = (dist.data ?? []).map((r) => r.hash);
+  return { tanggal, batchHash: await merkleRoot(leaves), logHash: log.data?.hash ?? "GENESIS", jumlah: leaves.length };
+}
+
+/** Preview today's anchor (Merkle root of distribution hashes + admin-log chain head). */
+export const adminAnchorPreview = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ auth: authSchema, tanggal: anchorSchema.shape.tanggal }).parse(d))
+  .handler(async ({ data }): Promise<Anchor> => {
+    const { requireAdmin } = await import("./aidtrace.server");
+    await requireAdmin(data.auth);
+    return hitungAnchor(data.tanggal);
+  });
+
+/** Stores an anchor after verifying the admin-signed memo transaction on devnet. */
+export const adminSimpanAnchor = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => anchorSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { db, requireAdmin, logAksi } = await import("./aidtrace.server");
+    const actor = await requireAdmin(data.auth);
+    let tx = await fetchMemoTx(data.tx_signature);
+    for (let i = 0; i < 4 && !tx.memo; i++) {
+      await new Promise((r) => setTimeout(r, 1500));
+      tx = await fetchMemoTx(data.tx_signature);
+    }
+    if (!tx.ok || tx.signer !== actor || !tx.memo?.startsWith(`AidTrace|anchor|devnet|${data.tanggal}|`)) {
+      throw new Error("Transaksi anchor di devnet tidak cocok");
+    }
+    const [, , , , jumlah, batchHash, logHash] = tx.memo.split("|");
+    const { error } = await db.from("anchor_harian").insert({
+      tanggal: data.tanggal, batch_hash: batchHash, log_hash: logHash, jumlah_record: Number(jumlah),
+      tx_signature: data.tx_signature, admin_wallet: actor,
+    });
+    if (error) throw new Error(error.code === "23505" ? "Signature sudah dipakai" : error.message);
+    await logAksi(actor, "anchor_harian", { tanggal: data.tanggal, tx: data.tx_signature, batch_hash: batchHash });
+    return { ok: true, memo: anchorMemo({ tanggal: data.tanggal, batchHash, logHash, jumlah: Number(jumlah) }) };
+  });

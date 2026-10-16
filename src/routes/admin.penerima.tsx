@@ -66,6 +66,14 @@ function KelolaPenerima() {
           <Input id="wallet" className="h-12 font-mono" placeholder="Alamat publik Solana" value={form.wallet_address} onChange={(e) => setForm({ ...form, wallet_address: e.target.value })} />
         </div>
         <div className="space-y-1.5">
+          <Label htmlFor="alamat">Alamat dummy (rahasia, tidak on-chain)</Label>
+          <Input id="alamat" className="h-12" placeholder="mis. Jl. Contoh No. 1" value={form.alamat_dummy ?? ""} onChange={(e) => setForm({ ...form, alamat_dummy: e.target.value })} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="hp">No. HP dummy (rahasia, tidak on-chain)</Label>
+          <Input id="hp" className="h-12" inputMode="tel" placeholder="mis. 0800-0000-0000" value={form.no_hp_dummy ?? ""} onChange={(e) => setForm({ ...form, no_hp_dummy: e.target.value })} />
+        </div>
+        <div className="space-y-1.5">
           <Label>Status verifikasi</Label>
           <Select value={form.status_verifikasi} onValueChange={(v) => setForm({ ...form, status_verifikasi: v === "terverifikasi" ? "terverifikasi" : "belum" })}>
             <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
