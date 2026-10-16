@@ -17,7 +17,11 @@ import { AppHeader, DevnetBanner } from "@/components/AppHeader";
 import { Toaster } from "@/components/ui/sonner";
 
 // Wallet libraries touch browser APIs, so they load only after hydration.
-const WalletProviders = lazy(() => import("@/components/WalletProviders"));
+// Buffer must exist on globalThis before web3.js evaluates, so load the polyfill first.
+const WalletProviders = lazy(async () => {
+  await import("@/lib/buffer-polyfill");
+  return import("@/components/WalletProviders");
+});
 
 function NotFoundComponent() {
   return (
