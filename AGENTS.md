@@ -14,3 +14,6 @@
 - Identity is wallet-based (signed login message verified with tweetnacl server-side); no Lovable Cloud auth. All DB access goes through server functions in src/lib/aidtrace.functions.ts; tables have RLS with no client policies.
 - Recipient confirmations are devnet Memo transactions; the server re-reads the tx from devnet RPC and checks signer + memo before updating status, so the DB cannot claim a confirmation that is not on-chain.
 - Server logic uses createServerFn instead of Edge Functions (TanStack Start platform rule).
+- On-chain memos carry only cluster, distribusi id, salted hash, tahap, status, nominal and a per-record nonce; identity data stays off-chain. Why: brief forbids identity on-chain and nonces block signature replay.
+- admin_log is append-only and hash-chained by DB triggers; daily anchors store a Merkle root + log chain head verified from a devnet memo. Why: admins cannot deny or rewrite actions.
+- Recipient reads require a signed wallet login; public audit never returns recipient UUID, name or wallet. Why: prevents IDOR.
