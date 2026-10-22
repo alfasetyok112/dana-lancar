@@ -1,0 +1,2 @@
+ALTER TABLE public.distribusi ADD COLUMN is_dummy boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.distribusi.is_dummy IS 'Fictional seed simulation; never represents a verified on-chain confirmation.';

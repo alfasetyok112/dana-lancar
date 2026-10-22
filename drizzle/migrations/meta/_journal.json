@@ -15,6 +15,13 @@
       "when": 1792077711069,
       "tag": "0001_pemisahan_data_keamanan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792679880347,
+      "tag": "0002_mark_simulated_distributions",
+      "breakpoints": true
     }
   ]
 }

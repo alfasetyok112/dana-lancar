@@ -96,6 +96,7 @@ export type Database = {
           created_at: string
           hash: string
           id: string
+          is_dummy: boolean
           nominal: number
           nominal_diterima: number | null
           nonce: string
@@ -111,6 +112,7 @@ export type Database = {
           created_at?: string
           hash: string
           id?: string
+          is_dummy?: boolean
           nominal: number
           nominal_diterima?: number | null
           nonce?: string
@@ -126,6 +128,7 @@ export type Database = {
           created_at?: string
           hash?: string
           id?: string
+          is_dummy?: boolean
           nominal?: number
           nominal_diterima?: number | null
           nonce?: string
