@@ -16,6 +16,7 @@ export interface Penerima {
 export interface Distribusi {
   id: string;
   nonce: string;
+  is_dummy: boolean;
   nominal: number;
   tahap: string;
   hash: string;
