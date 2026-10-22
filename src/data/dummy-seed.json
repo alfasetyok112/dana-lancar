@@ -1,0 +1,264 @@
+{
+  "penerima": [
+    {
+      "id": "a1d00001-0000-4000-8000-000000000001",
+      "nama_dummy": "Aruna Contoh",
+      "wallet_address": "6GA4UmghivpH1u33PEaEmLT7jWcRFaQpQwe8J3HCzWNf",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000002",
+      "nama_dummy": "Bima Contoh",
+      "wallet_address": "29ryhwwHHDrdguWG66vHtxg1DAyZohhwRBCbvUrqkdTc",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000003",
+      "nama_dummy": "Citra Contoh",
+      "wallet_address": "GKt6iSmtWsk8nuQafwqJeVNr5iTynzpNPmiuKEGj5Hso",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000004",
+      "nama_dummy": "Damar Contoh",
+      "wallet_address": "HKsUUJHrj1NBP7BxBmXrzoBHjrukcUoULYJVbYR5BELQ",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000005",
+      "nama_dummy": "Elara Contoh",
+      "wallet_address": "BvSpBJXQZEjTYgcprfefg5biLBu3abNYHNv6UWbnbadS",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000006",
+      "nama_dummy": "Fajar Contoh",
+      "wallet_address": "3vamYpLtby8aHHEx3QvHgXSoHSFw1ougd5QrCEw4Sdij",
+      "status_verifikasi": "terverifikasi"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000007",
+      "nama_dummy": "Gita Contoh",
+      "wallet_address": "6jSN21j8p8JSF3Y9cvDDczk7JEmx1nRCNooSqm5TYDTW",
+      "status_verifikasi": "belum"
+    },
+    {
+      "id": "a1d00001-0000-4000-8000-000000000008",
+      "nama_dummy": "Hana Contoh",
+      "wallet_address": "39PCXj2BdKuvj9gzdcFKGyVZWmkcJFp5rJjzcbWWZH7d",
+      "status_verifikasi": "belum"
+    }
+  ],
+  "distribusi": [
+    {
+      "id": "a1d00002-0000-4000-8000-000000000001",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000001",
+      "nominal": 500000,
+      "tahap": "Tahap 1",
+      "status": "menunggu",
+      "salt": "3cf6011d6560b159993921ecf10d804c",
+      "nonce": "a8455772f45044e3929a8793c67357c6",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": null,
+      "hash": "53a51eb6f407ec9f6ab3be90e1220be6540a1c0ddc03c1a6e4957a63b3180925"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000002",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000002",
+      "nominal": 750000,
+      "tahap": "Tahap 1",
+      "status": "diterima_utuh",
+      "salt": "c9c05d56daa27ed975346c37061b052d",
+      "nonce": "bce2bb3cf15c46b9997fca0899d62dce",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 750000,
+      "hash": "70db6ecab76abd931669c565e35461e4916a48f8ee8f97c72e2d5a67e276d1f8"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000003",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000003",
+      "nominal": 1000000,
+      "tahap": "Tahap 1",
+      "status": "selisih",
+      "salt": "ab128d4ed4f77d99ca4ec68f87c32572",
+      "nonce": "57b72ee4f9b747ebb40ba55beaa4bec1",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 950000,
+      "hash": "d98e53dd488ad03874d950e44432debf0b4452104c8e9ccc78a17a9dfa03d28d"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000004",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000004",
+      "nominal": 500000,
+      "tahap": "Tahap 1",
+      "status": "menunggu",
+      "salt": "6e40d72bc015dbf7e363fea0ac96c6ee",
+      "nonce": "8396696106624d9396a70cc143ff0a2e",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": null,
+      "hash": "0a18c93fdde5a281e0de695c0de510e154661704a551ee80cfc27801318f99c3"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000005",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000005",
+      "nominal": 750000,
+      "tahap": "Tahap 1",
+      "status": "diterima_utuh",
+      "salt": "226d5ea81fb23b353b168c44db4e75e3",
+      "nonce": "ef4929df5611445086ec520cc6aeb786",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 750000,
+      "hash": "8f7ee1b68d23b007d5a5bcff64ca8d2c795bbbbe2b5a3f2c659c9cd4c96179ff"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000006",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000006",
+      "nominal": 1000000,
+      "tahap": "Tahap 2",
+      "status": "selisih",
+      "salt": "ce627f789e2102259ca58337d84491df",
+      "nonce": "fa796c7f7279409ab9497ab11fd1a493",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 950000,
+      "hash": "11888befefe191ec399aeba52127a0c00cfa7240f0705c3da239935e8689685a"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000007",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000007",
+      "nominal": 500000,
+      "tahap": "Tahap 2",
+      "status": "menunggu",
+      "salt": "eac83db29cc25bca5f6fba9c70fb2827",
+      "nonce": "8ce39b50b7874db3aad9aa1abc70274a",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": null,
+      "hash": "705707973c72f346fc544eab417f507379fe5a7018ecbe11401295ad40268c0d"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000008",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000008",
+      "nominal": 750000,
+      "tahap": "Tahap 2",
+      "status": "diterima_utuh",
+      "salt": "c568cf58bcf3a4542d596367d06509da",
+      "nonce": "b2860ffb02a24d39a0faa275af7e3808",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 750000,
+      "hash": "61ddd725b730c8f3869d37493245545abc940f01e413cf513d510b1bf3205fdb"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000009",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000001",
+      "nominal": 1000000,
+      "tahap": "Tahap 2",
+      "status": "selisih",
+      "salt": "eac8f300eb02c70be7b59789f1bb6d75",
+      "nonce": "7d911a6c45fb491b9c9b47388bdab45f",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 950000,
+      "hash": "ff267ba9bdd2801475e874d8aa81fd6994b73f69966bdea9e7f997101dda7059"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000010",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000002",
+      "nominal": 500000,
+      "tahap": "Tahap 2",
+      "status": "menunggu",
+      "salt": "a9234c0ca9fa572cbdc2e59510380d0b",
+      "nonce": "f7170fa9a44d4048bd7d35c7fbc7873a",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": null,
+      "hash": "2c5dea6f8ab01f49804d6522a8a0194d2e2f7e8f5fb52fc7c9af1dde3d298aa7"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000011",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000003",
+      "nominal": 750000,
+      "tahap": "Tahap 3",
+      "status": "diterima_utuh",
+      "salt": "73ff24249195178dc1d90adb6714d618",
+      "nonce": "35b0cf2782df4068b086889053e13fed",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 750000,
+      "hash": "397f88bf0e3294893d172a5338c2eae4908a1e485c4c50542da708e772073b81"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000012",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000004",
+      "nominal": 1000000,
+      "tahap": "Tahap 3",
+      "status": "selisih",
+      "salt": "168d8c1e6412535ad3312781d351fbf8",
+      "nonce": "56b9668a12e246d58501bd08425d6e42",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 950000,
+      "hash": "9372da5b57d6d755f62d99ec6118eb4f10fe5917086c3351cb93be13d8e237ab"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000013",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000005",
+      "nominal": 500000,
+      "tahap": "Tahap 3",
+      "status": "menunggu",
+      "salt": "e873e25ca0c38d5f95b160ad82e67171",
+      "nonce": "c0878d78f47c4acda86d3fea9cf24006",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": null,
+      "hash": "5b142c85355f50ec960780c29c0eeda9411a54b2175bb4debdc7aa6260f35448"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000014",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000006",
+      "nominal": 750000,
+      "tahap": "Tahap 3",
+      "status": "diterima_utuh",
+      "salt": "d1bea38c1264acbc8f60645f84334815",
+      "nonce": "fbfda99c714141a38a4a237b1ee708c9",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 750000,
+      "hash": "3d8330e768972a22338ac046ab8f78aa93606b21a5cadd1edb711298d5567028"
+    },
+    {
+      "id": "a1d00002-0000-4000-8000-000000000015",
+      "penerima_id": "a1d00001-0000-4000-8000-000000000007",
+      "nominal": 1000000,
+      "tahap": "Tahap 3",
+      "status": "selisih",
+      "salt": "33cfca5f2956aadc5bd0750180138b3f",
+      "nonce": "c3968f19ee044d00b79fee047d0abdbe",
+      "is_dummy": true,
+      "tx_signature": null,
+      "confirmed_at": null,
+      "nominal_diterima": 950000,
+      "hash": "69b952df2d4b9a6408b87860764269ced1063c4b17293fd0c559fc21100b8cbe"
+    }
+  ]
+}
