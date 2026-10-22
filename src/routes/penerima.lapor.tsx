@@ -19,6 +19,8 @@ export const Route = createFileRoute("/penerima/lapor")({
       { name: "description", content: "Laporkan nominal bantuan yang tidak sesuai dengan tanda tangan wallet." },
       { property: "og:title", content: "Lapor Selisih — AidTrace" },
       { property: "og:description", content: "Catat nominal yang benar-benar diterima." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LaporSelisih,
@@ -31,7 +33,7 @@ function LaporSelisih() {
   const [nominal, setNominal] = useState("");
   const [catatan, setCatatan] = useState("");
   const [selesai, setSelesai] = useState(false);
-  const d = (q.data ?? []).find((x) => x.id === id && x.status === "menunggu");
+  const d = (q.data ?? []).find((x) => x.id === id && x.status === "menunggu" && !x.is_dummy);
 
   if (q.isLoading) return <p className="text-muted-foreground">Memuat…</p>;
   if (selesai) {

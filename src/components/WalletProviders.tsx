@@ -7,7 +7,7 @@ import { WalletAdapterNetwork } from "@solana/wallet-adapter-base";
 import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import { AidWalletContext, type AidWallet } from "@/hooks/useAidWallet";
-import { MEMO_PROGRAM_ID, RPC_URL } from "@/lib/solana";
+import { MEMO_PROGRAM_ID, RPC_URL, requireDevnet } from "@/lib/solana";
 
 function ConnectButton() {
   return <WalletMultiButton>Hubungkan Wallet</WalletMultiButton>;
@@ -20,6 +20,7 @@ function Bridge({ children }: { children: ReactNode }) {
   const sendMemo = useCallback(
     async (memo: string): Promise<string> => {
       if (!publicKey) throw new Error("Wallet belum terhubung");
+      requireDevnet(await connection.getGenesisHash());
       const balance = await connection.getBalance(publicKey);
       if (balance < 10_000) {
         throw new Error("Saldo SOL devnet kosong. Minta SOL gratis di faucet.solana.com lalu coba lagi.");

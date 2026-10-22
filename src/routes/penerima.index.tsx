@@ -26,6 +26,8 @@ export const Route = createFileRoute("/penerima/")({
       { name: "description", content: "Lihat dan konfirmasi dana bantuan yang Anda terima." },
       { property: "og:title", content: "Distribusi Saya — AidTrace" },
       { property: "og:description", content: "Konfirmasi dana bantuan dengan tanda tangan wallet." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: DistribusiSaya,
@@ -74,7 +76,7 @@ function DistribusiSaya() {
             </div>
             <StatusBadge status={d.status} />
           </div>
-          {d.status === "menunggu" ? (
+          {d.is_dummy ? <p className="mt-3 text-sm text-muted-foreground">DATA DUMMY · Status simulasi, bukan bukti on-chain.</p> : d.status === "menunggu" ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Button size="lg" className="h-14 bg-success text-base font-bold text-success-foreground hover:bg-success/90" onClick={() => setPilih(d)}>
                 Saya Terima Utuh

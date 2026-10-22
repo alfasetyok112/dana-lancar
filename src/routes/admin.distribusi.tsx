@@ -18,6 +18,8 @@ export const Route = createFileRoute("/admin/distribusi")({
       { name: "description", content: "Catat nominal dan tahap penyaluran bantuan dengan hash bersalt." },
       { property: "og:title", content: "Catat Distribusi — AidTrace" },
       { property: "og:description", content: "Pencatatan distribusi bantuan per tahap." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: CatatDistribusi,

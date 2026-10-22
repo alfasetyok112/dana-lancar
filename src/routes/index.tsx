@@ -10,6 +10,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Penerima bantuan konfirmasi nominal dengan tanda tangan wallet di Solana devnet. Auditor cek selisih tanpa data pribadi." },
       { property: "og:title", content: "AidTrace — Bukti Dana Bantuan yang Bisa Diperiksa" },
       { property: "og:description", content: "Tanda tangan wallet, nominal, tahap, dan waktu tercatat di blockchain." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Landing,
