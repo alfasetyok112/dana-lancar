@@ -34,6 +34,7 @@ function NotFoundComponent() {
             Ke beranda
           </Link>
         </div>
+        <p className="mt-8 text-sm font-bold text-muted-foreground">DATA DUMMY</p>
       </div>
     </div>
   );
@@ -62,6 +63,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           </button>
           <a href="/" className="rounded-md border px-4 py-2 text-sm font-medium">Beranda</a>
         </div>
+        <p className="mt-8 text-sm font-bold text-muted-foreground">DATA DUMMY</p>
       </div>
     </div>
   );
@@ -111,6 +113,7 @@ function Loading() {
     <div>
       <DevnetBanner />
       <p className="p-10 text-center text-muted-foreground">Memuat AidTrace…</p>
+      <footer className="p-4 text-center text-sm font-bold text-muted-foreground">DATA DUMMY</footer>
     </div>
   );
 }
@@ -126,6 +129,7 @@ function RootComponent() {
             <main className="mx-auto max-w-6xl px-4 py-6 pb-16">
               <Outlet />
             </main>
+            <footer className="border-t px-4 py-5 text-center text-sm font-bold text-muted-foreground">DATA DUMMY</footer>
           </WalletProviders>
         </Suspense>
       </ClientOnly>

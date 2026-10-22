@@ -16,12 +16,13 @@ export interface Penerima {
 export interface Distribusi {
   id: string;
   nonce: string;
+  is_dummy: boolean;
   nominal: number;
   tahap: string;
   hash: string;
   status: StatusDistribusi;
   nominal_diterima: number | null;
-  catatan: string | null;
+  catatan?: string | null;
   tx_signature: string | null;
   confirmed_at: string | null;
   created_at: string;

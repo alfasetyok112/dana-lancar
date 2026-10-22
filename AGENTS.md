@@ -11,6 +11,8 @@
 
 ## AidTrace architecture
 - Wallet libraries load only in the browser via a lazy provider behind ClientOnly in __root; routes use the Solana-free `useAidWallet` facade so SSR never imports web3.js.
+- Seeded distribution statuses are explicitly marked as simulations using is_dummy; leave transaction signatures and confirmation times empty and reject their on-chain confirmation, so demonstrations never impersonate verified ledger evidence.
+- Conditional confirmation updates must return an updated row before logging success, so concurrent replay cannot report a second successful confirmation.
 - Identity is wallet-based (signed login message verified with tweetnacl server-side); no Lovable Cloud auth. All DB access goes through server functions in src/lib/aidtrace.functions.ts; tables have RLS with no client policies.
 - Recipient confirmations are devnet Memo transactions; the server re-reads the tx from devnet RPC and checks signer + memo before updating status, so the DB cannot claim a confirmation that is not on-chain.
 - Server logic uses createServerFn instead of Edge Functions (TanStack Start platform rule).

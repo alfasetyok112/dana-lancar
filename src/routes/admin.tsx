@@ -8,6 +8,8 @@ export const Route = createFileRoute("/admin")({
       { name: "description", content: "Area admin penyalur AidTrace." },
       { property: "og:title", content: "Admin Penyalur — AidTrace" },
       { property: "og:description", content: "Kelola penerima dan catat distribusi bantuan." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AdminLayout,

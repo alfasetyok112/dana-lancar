@@ -18,6 +18,8 @@ export const Route = createFileRoute("/admin/penerima")({
       { name: "description", content: "Tambah dan ubah penerima dummy dengan UUID dan wallet." },
       { property: "og:title", content: "Kelola Penerima — AidTrace" },
       { property: "og:description", content: "Data penerima dummy tanpa NIK." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: KelolaPenerima,

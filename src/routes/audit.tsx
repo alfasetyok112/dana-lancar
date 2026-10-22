@@ -19,6 +19,8 @@ export const Route = createFileRoute("/audit")({
       { name: "description", content: "Periksa penyaluran bantuan secara anonim dan verifikasi di Solana Explorer devnet." },
       { property: "og:title", content: "Audit Publik — AidTrace" },
       { property: "og:description", content: "Record anonim: tahap, nominal, status, tanda tangan, dan hash." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AuditPublik,
@@ -100,7 +102,7 @@ function AuditPublik() {
             {cek.record && (
               <>
                 <p>Record <span className="font-mono">{shortId(cek.record.id)}</span> · {cek.record.tahap} · {rupiah(cek.record.nominal)} · <StatusBadge status={cek.record.status} /></p>
-                {!cek.record.tx_signature && <p className="text-muted-foreground">Belum dikonfirmasi penerima, belum ada bukti on-chain.</p>}
+                {!cek.record.tx_signature && <p className="text-muted-foreground">{cek.record.is_dummy ? "DATA DUMMY · Status simulasi, bukan bukti on-chain." : "Belum dikonfirmasi penerima, belum ada bukti on-chain."}</p>}
                 {cek.record.tx_signature && (
                   <>
                     <Check ok={!!cek.onchain} label="Transaksi berhasil di Solana devnet" />
@@ -146,7 +148,7 @@ function AuditPublik() {
                 <td className="p-3 font-mono">{shortId(r.id)}</td>
                 <td>{r.tahap}</td>
                 <td>{rupiah(r.nominal)}{r.status === "selisih" && <div className="text-xs font-semibold text-destructive">Diterima {rupiah(r.nominal_diterima ?? 0)}</div>}</td>
-                <td><StatusBadge status={r.status} /></td>
+                <td><StatusBadge status={r.status} />{r.is_dummy && <div className="text-xs text-muted-foreground">DATA DUMMY · Simulasi</div>}</td>
                 <td className="whitespace-nowrap">{new Date(r.confirmed_at ?? r.created_at).toLocaleString("id-ID")}</td>
                 <td className="font-mono">{r.tx_signature ? shortId(r.tx_signature, 10) : "-"}</td>
                 <td className="font-mono">{shortId(r.hash, 10)}</td>

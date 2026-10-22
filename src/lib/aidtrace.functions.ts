@@ -13,7 +13,7 @@ import { hashDistribusi, merkleRoot, randomSaltHex } from "@/lib/hash";
 import type { AdminLog, Anchor, Distribusi, DistribusiAdmin, Penerima, Role, Statistik } from "@/types";
 
 const PUBLIC_COLS =
-  "id, nonce, nominal, tahap, hash, status, nominal_diterima, catatan, tx_signature, confirmed_at, created_at";
+  "id, nonce, is_dummy, nominal, tahap, hash, status, nominal_diterima, tx_signature, confirmed_at, created_at";
 
 function stats(rows: Distribusi[]): Statistik {
   return {
@@ -142,10 +142,11 @@ export const konfirmasiDistribusi = createServerFn({ method: "POST" })
     const wallet = verifyWallet(data.auth);
     const { data: row } = await db
       .from("distribusi")
-      .select("id, penerima_id, nominal, tahap, hash, nonce, status, penerima:penerima_id(wallet_address)")
+      .select("id, penerima_id, nominal, tahap, hash, nonce, status, is_dummy, penerima:penerima_id(wallet_address)")
       .eq("id", data.distribusi_id)
       .maybeSingle();
     if (!row) throw new Error("Distribusi tidak ditemukan");
+    if (row.is_dummy) throw new Error("Record simulasi tidak dapat dikonfirmasi sebagai bukti on-chain");
     if (row.status !== "menunggu") throw new Error("Distribusi ini sudah dikonfirmasi");
     const ownerWallet = (row.penerima as { wallet_address: string } | null)?.wallet_address;
     if (ownerWallet !== wallet) throw new Error("Wallet bukan pemilik distribusi ini");
@@ -165,7 +166,7 @@ export const konfirmasiDistribusi = createServerFn({ method: "POST" })
       throw new Error("Transaksi di devnet tidak cocok dengan distribusi ini");
     }
 
-    const { error } = await db
+    const { data: updated, error } = await db
       .from("distribusi")
       .update({
         status: data.jenis === "utuh" ? "diterima_utuh" : "selisih",
@@ -175,8 +176,11 @@ export const konfirmasiDistribusi = createServerFn({ method: "POST" })
         confirmed_at: new Date().toISOString(),
       })
       .eq("id", row.id)
-      .eq("status", "menunggu");
+      .eq("status", "menunggu")
+      .select("id")
+      .maybeSingle();
     if (error) throw new Error(error.code === "23505" ? "Signature transaksi sudah pernah dipakai" : error.message);
+    if (!updated) throw new Error("Distribusi ini sudah dikonfirmasi");
     await logAksi(wallet, data.jenis === "utuh" ? "konfirmasi_utuh" : "lapor_selisih", {
       distribusi_id: row.id,
       tx: data.tx_signature,

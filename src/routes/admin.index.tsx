@@ -18,6 +18,8 @@ export const Route = createFileRoute("/admin/")({
       { name: "description", content: "Statistik dan status konfirmasi distribusi bantuan." },
       { property: "og:title", content: "Dashboard Admin — AidTrace" },
       { property: "og:description", content: "Statistik distribusi, SELISIH, dan audit trail." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AdminDashboard,
@@ -111,7 +113,7 @@ function AdminDashboard() {
                   <td>{d.nama_dummy}</td>
                   <td>{d.tahap}</td>
                   <td>{rupiah(d.nominal)}{d.status === "selisih" && <div className="text-xs text-destructive">Diterima {rupiah(d.nominal_diterima ?? 0)}</div>}</td>
-                  <td><StatusBadge status={d.status} /></td>
+                  <td><StatusBadge status={d.status} />{d.is_dummy && <div className="text-xs text-muted-foreground">DATA DUMMY · Simulasi</div>}</td>
                 </tr>
               ))}
               {terbaru.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">Belum ada distribusi.</td></tr>}

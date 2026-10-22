@@ -1,6 +1,10 @@
 // Browser-safe Solana helpers (no web3.js import here so the server can use it too).
 export const CLUSTER = "devnet" as const;
 export const RPC_URL = "https://api.devnet.solana.com";
+export const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+export function requireDevnet(genesisHash: string): void {
+  if (genesisHash !== DEVNET_GENESIS_HASH) throw new Error("Jaringan selain Solana devnet ditolak");
+}
 export const MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
 
 export function explorerTx(sig: string): string {
@@ -69,6 +73,14 @@ interface ParsedTx {
 export async function fetchMemoTx(
   sig: string,
 ): Promise<{ ok: boolean; memo: string | null; signer: string | null }> {
+  const genesisResponse = await fetch(RPC_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getGenesisHash" }),
+  });
+  if (!genesisResponse.ok) throw new Error("Jaringan devnet tidak dapat diperiksa");
+  const genesis = (await genesisResponse.json()) as { result?: string };
+  requireDevnet(genesis.result ?? "");
   const res = await fetch(RPC_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
