@@ -1,5 +1,7 @@
 # AidTrace acceptance
-- [ ] Add eight fictional recipients and fifteen distributions across three stages and statuses without fabricated signatures.
-- [ ] Add DATA DUMMY footer on every page.
-- [ ] Verify devnet restriction, recipient isolation, replay rejection, and public anonymity; fix gaps within the brief.
-- [ ] Run tests and check public audit and mobile layout; document any wallet-dependent checks that remain unverified.
+- [x] Add eight fictional recipients and fifteen distributions across three stages and statuses without fabricated signatures.
+- [x] Add DATA DUMMY footer on every page.
+- [x] Test devnet restriction, recipient isolation, replay rejection, and public anonymity; fix gaps within the brief.
+- [x] Run 19 tests and check public audit and mobile layout; anonymous direct reads return zero protected rows.
+- [ ] Verify admin create and recipient signed confirmation end-to-end with real devnet wallet approval; blocked by no connected signing wallet.
+- [ ] Time Explorer verification of a genuine confirmed record; blocked by no genuine devnet confirmation yet (seed statuses are simulations).
