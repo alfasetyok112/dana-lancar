@@ -164,10 +164,11 @@ export const konfirmasiDistribusi = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { db, verifyWallet, verifyConfirmationSignature } = await import("./aidtrace.server");
     const wallet = verifyWallet(data.auth);
-    const { data: row, error: readError } = await db.from("distribusi_lifecycle")
+    const { data: rawRow, error: readError } = await db.from("distribusi_lifecycle")
       .select(`${PUBLIC_COLS}, penerima_id`).eq("id", data.distribusi_id).maybeSingle();
     if (readError) throw new Error(readError.message);
-    if (!row) throw new Error("Distribusi tidak ditemukan");
+    if (!rawRow) throw new Error("Distribusi tidak ditemukan");
+    const row = rawRow as Distribusi & { penerima_id: string };
     const { data: owner } = await db.from("penerima").select("wallet_address").eq("id", row.penerima_id).maybeSingle();
     if (owner?.wallet_address !== wallet) throw new Error("Wallet bukan pemilik distribusi ini");
     if (row.is_dummy) throw new Error("Record simulasi tidak dapat dikonfirmasi sebagai bukti on-chain");
