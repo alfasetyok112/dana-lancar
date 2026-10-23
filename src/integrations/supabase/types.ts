@@ -94,15 +94,20 @@ export type Database = {
           catatan: string | null
           confirmed_at: string | null
           created_at: string
+          disalurkan_at: string | null
           hash: string
           id: string
           is_dummy: boolean
+          message_signature: string | null
           nominal: number
+          nominal_dilaporkan: number | null
           nominal_diterima: number | null
           nonce: string
+          nonce_used_at: string | null
           penerima_id: string
           salt: string
           status: Database["public"]["Enums"]["status_distribusi"]
+          status_konfirmasi: string
           tahap: string
           tx_signature: string | null
         }
@@ -110,15 +115,20 @@ export type Database = {
           catatan?: string | null
           confirmed_at?: string | null
           created_at?: string
+          disalurkan_at?: string | null
           hash: string
           id?: string
           is_dummy?: boolean
+          message_signature?: string | null
           nominal: number
+          nominal_dilaporkan?: number | null
           nominal_diterima?: number | null
           nonce?: string
+          nonce_used_at?: string | null
           penerima_id: string
           salt: string
           status?: Database["public"]["Enums"]["status_distribusi"]
+          status_konfirmasi?: string
           tahap: string
           tx_signature?: string | null
         }
@@ -126,15 +136,20 @@ export type Database = {
           catatan?: string | null
           confirmed_at?: string | null
           created_at?: string
+          disalurkan_at?: string | null
           hash?: string
           id?: string
           is_dummy?: boolean
+          message_signature?: string | null
           nominal?: number
+          nominal_dilaporkan?: number | null
           nominal_diterima?: number | null
           nonce?: string
+          nonce_used_at?: string | null
           penerima_id?: string
           salt?: string
           status?: Database["public"]["Enums"]["status_distribusi"]
+          status_konfirmasi?: string
           tahap?: string
           tx_signature?: string | null
         }
@@ -180,10 +195,88 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      distribusi_lifecycle: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string | null
+          disalurkan_at: string | null
+          hash: string | null
+          id: string | null
+          is_dummy: boolean | null
+          nominal: number | null
+          nominal_dilaporkan: number | null
+          nominal_diterima: number | null
+          nonce: string | null
+          nonce_used_at: string | null
+          penerima_id: string | null
+          status: string | null
+          tahap: string | null
+          tx_signature: string | null
+        }
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          disalurkan_at?: string | null
+          hash?: string | null
+          id?: string | null
+          is_dummy?: boolean | null
+          nominal?: number | null
+          nominal_dilaporkan?: number | null
+          nominal_diterima?: number | null
+          nonce?: string | null
+          nonce_used_at?: string | null
+          penerima_id?: string | null
+          status?: never
+          tahap?: string | null
+          tx_signature?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          disalurkan_at?: string | null
+          hash?: string | null
+          id?: string | null
+          is_dummy?: boolean | null
+          nominal?: number | null
+          nominal_dilaporkan?: number | null
+          nominal_diterima?: number | null
+          nonce?: string | null
+          nonce_used_at?: string | null
+          penerima_id?: string | null
+          status?: never
+          tahap?: string | null
+          tx_signature?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "distribusi_penerima_id_fkey"
+            columns: ["penerima_id"]
+            isOneToOne: false
+            referencedRelation: "penerima"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
-      [_ in never]: never
+      aidtrace_accelerate_demo: { Args: { p_actor: string }; Returns: number }
+      aidtrace_confirm: {
+        Args: {
+          p_amount: number
+          p_id: string
+          p_kind: string
+          p_message_signature: string
+          p_nonce: string
+          p_note: string
+          p_signature: string
+          p_wallet: string
+        }
+        Returns: string
+      }
+      aidtrace_mark_disbursed: {
+        Args: { p_actor: string; p_id: string }
+        Returns: string
+      }
     }
     Enums: {
       status_distribusi: "menunggu" | "diterima_utuh" | "selisih"

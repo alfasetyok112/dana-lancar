@@ -22,6 +22,13 @@
       "when": 1792679880347,
       "tag": "0002_mark_simulated_distributions",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792757529944,
+      "tag": "0003_recipient_confirmation_lifecycle",
+      "breakpoints": true
     }
   ]
 }

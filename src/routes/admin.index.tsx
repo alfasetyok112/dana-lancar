@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -6,7 +7,7 @@ import { Anchor as AnchorIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useWalletAuth } from "@/hooks/useWalletAuth";
-import { adminAnchorPreview, adminDashboard, adminSimpanAnchor } from "@/lib/aidtrace.functions";
+import { adminAnchorPreview, adminDashboard, adminSimpanAnchor, adminPercepatWaktu } from "@/lib/aidtrace.functions";
 import { StatCard } from "@/components/StatCard";
 import { StatusBadge } from "@/components/StatusBadge";
 import { anchorMemo, explorerTx, rupiah, shortAddr, shortId } from "@/lib/solana";
@@ -28,6 +29,17 @@ export const Route = createFileRoute("/admin/")({
 function AdminDashboard() {
   const { getAuth, wallet } = useWalletAuth();
   const qc = useQueryClient();
+  const accelerateFn = useServerFn(adminPercepatWaktu);
+  const [accelerating, setAccelerating] = useState(false);
+  async function percepat() {
+    setAccelerating(true);
+    try {
+      const r = await accelerateFn({ data: await getAuth() });
+      toast.success(`Waktu demo maju 7 hari: ${r.jumlah} distribusi belum dikonfirmasi`);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["admin-dashboard"] }), qc.invalidateQueries({ queryKey: ["audit"] }), qc.invalidateQueries({ queryKey: ["my-distribusi"] })]);
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Gagal mempercepat waktu"); }
+    finally { setAccelerating(false); }
+  }
   const [anchoring, setAnchoring] = useState(false);
   const [anchorTx, setAnchorTx] = useState<string | null>(null);
 
@@ -57,8 +69,10 @@ function AdminDashboard() {
   if (!q.data) return null;
   const { stats, terbaru, log } = q.data;
   const chart = [
-    { name: "Menunggu", v: stats.menunggu, c: "var(--warning)" },
-    { name: "Diterima Utuh", v: stats.diterima_utuh, c: "var(--success)" },
+    { name: "Dicatat", v: stats.dicatat, c: "var(--muted-foreground)" },
+    { name: "Disalurkan", v: stats.disalurkan, c: "var(--primary)" },
+    { name: "Belum Dikonfirmasi", v: stats.belum_dikonfirmasi, c: "var(--warning)" },
+    { name: "Diterima Utuh", v: stats.diterima, c: "var(--success)" },
     { name: "SELISIH", v: stats.selisih, c: "var(--destructive)" },
   ];
 
@@ -67,17 +81,21 @@ function AdminDashboard() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">Dashboard Admin</h1>
         <div className="flex flex-col items-end gap-1">
+          <Button size="lg" variant="outline" disabled={accelerating} onClick={percepat}>{accelerating ? "Mempercepat…" : "Percepat Waktu"}</Button>
+          <p className="text-xs text-muted-foreground">Demo +7 hari · DATA DUMMY saja</p>
           <Button size="lg" className="h-12 font-bold" disabled={anchoring} onClick={anchorHariIni}>
             <AnchorIcon className="h-5 w-5" /> {anchoring ? "Mengirim…" : "Anchor Hash Hari Ini"}
           </Button>
           {anchorTx && <a className="text-sm font-semibold text-primary underline" href={explorerTx(anchorTx)} target="_blank" rel="noreferrer">Lihat anchor di Explorer</a>}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <StatCard label="Dicatat" value={stats.dicatat} tone="primary" />
+        <StatCard label="Belum Dikonfirmasi" value={stats.belum_dikonfirmasi} tone="warning" />
         <StatCard label="Total distribusi" value={stats.total} tone="primary" />
-        <StatCard label="Dikonfirmasi utuh" value={stats.diterima_utuh} tone="success" />
+        <StatCard label="Dikonfirmasi utuh" value={stats.diterima} tone="success" />
         <StatCard label="SELISIH" value={stats.selisih} tone="destructive" />
-        <StatCard label="Menunggu" value={stats.menunggu} tone="warning" />
+        <StatCard label="Disalurkan" value={stats.disalurkan} tone="warning" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
@@ -86,7 +104,7 @@ function AdminDashboard() {
           <div className="h-56">
             <ResponsiveContainer>
               <BarChart data={chart}>
-                <XAxis dataKey="name" fontSize={12} />
+                <XAxis dataKey="name" fontSize={11} interval={0} angle={-25} textAnchor="end" height={65} />
                 <YAxis allowDecimals={false} fontSize={12} />
                 <Tooltip />
                 <Bar dataKey="v" name="Jumlah" radius={[6, 6, 0, 0]}>
@@ -112,7 +130,7 @@ function AdminDashboard() {
                   <td className="py-2 font-mono">{shortId(d.id)}</td>
                   <td>{d.nama_dummy}</td>
                   <td>{d.tahap}</td>
-                  <td>{rupiah(d.nominal)}{d.status === "selisih" && <div className="text-xs text-destructive">Diterima {rupiah(d.nominal_diterima ?? 0)}</div>}</td>
+                  <td>{rupiah(d.nominal)}{d.status === "selisih" && <div className="text-xs text-destructive">Diterima {rupiah(d.nominal_dilaporkan ?? 0)}</div>}</td>
                   <td><StatusBadge status={d.status} />{d.is_dummy && <div className="text-xs text-muted-foreground">DATA DUMMY · Simulasi</div>}</td>
                 </tr>
               ))}

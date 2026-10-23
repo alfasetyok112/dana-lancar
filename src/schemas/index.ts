@@ -38,10 +38,12 @@ export const laporSchema = z.object({
 
 export const konfirmasiSchema = z.object({
   auth: authSchema,
+  nonce: z.string().min(1).max(100),
+  message_signature: z.string().min(40).max(120),
   distribusi_id: z.string().uuid(),
   tx_signature: z.string().min(40).max(120),
   jenis: z.enum(["utuh", "selisih"]),
-  nominal_diterima: z.number().int().min(0).max(1_000_000_000).optional(),
+  nominal_dilaporkan: z.number().int().min(0).max(1_000_000_000).optional(),
   catatan: z.string().trim().max(280).optional(),
 });
 

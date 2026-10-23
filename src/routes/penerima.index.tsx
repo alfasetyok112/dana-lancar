@@ -18,6 +18,7 @@ import { myDistribusi } from "@/lib/aidtrace.functions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { explorerTx, rupiah, shortId } from "@/lib/solana";
 import type { Distribusi } from "@/types";
+import { canConfirm } from "@/lib/confirmation";
 
 export const Route = createFileRoute("/penerima/")({
   head: () => ({
@@ -47,9 +48,15 @@ function DistribusiSaya() {
   const navigate = useNavigate();
   const { kirim, busy } = useKonfirmasi();
   const [pilih, setPilih] = useState<Distribusi | null>(null);
+  const [jenis, setJenis] = useState<"utuh" | "selisih">("utuh");
 
   async function konfirmasi() {
     if (!pilih) return;
+    if (jenis === "selisih") {
+      navigate({ to: "/penerima/lapor", search: { id: pilih.id } });
+      setPilih(null);
+      return;
+    }
     try {
       await kirim(pilih, "utuh", pilih.nominal);
       toast.success("Terima kasih! Konfirmasi tercatat di Solana devnet.");
@@ -63,6 +70,7 @@ function DistribusiSaya() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-extrabold">Distribusi Saya</h1>
       {q.isLoading && <p className="text-muted-foreground">Memuat…</p>}
+      {q.error && <p className="text-destructive">{q.error.message}</p>}
       {q.data?.length === 0 && <p className="rounded-xl border bg-card p-6 text-center text-muted-foreground">Belum ada distribusi untuk wallet ini.</p>}
       {(q.data ?? []).map((d) => (
         <div key={d.id} className="rounded-2xl border bg-card p-5 shadow-soft">
@@ -71,18 +79,20 @@ function DistribusiSaya() {
               <p className="text-sm font-semibold text-muted-foreground">{d.tahap} · ID {shortId(d.id)}</p>
               <p className="text-3xl font-extrabold">{rupiah(d.nominal)}</p>
               {d.status === "selisih" && (
-                <p className="font-semibold text-destructive">Anda melaporkan menerima {rupiah(d.nominal_diterima ?? 0)}</p>
+                <p className="font-semibold text-destructive">Anda melaporkan menerima {rupiah(d.nominal_dilaporkan ?? 0)}</p>
               )}
             </div>
             <StatusBadge status={d.status} />
           </div>
-          {d.is_dummy ? <p className="mt-3 text-sm text-muted-foreground">DATA DUMMY · Status simulasi, bukan bukti on-chain.</p> : d.status === "menunggu" ? (
+          {d.status === "disalurkan" && <p className="mt-3 rounded-md border border-warning/40 bg-warning/15 p-3 font-bold text-warning-foreground">Menunggu konfirmasi Anda</p>}
+          {d.status === "belum_dikonfirmasi" && <p className="mt-3 font-semibold text-warning-foreground">Belum Dikonfirmasi · Batas 7 hari telah lewat.</p>}
+          {d.is_dummy ? <p className="mt-3 text-sm text-muted-foreground">DATA DUMMY · Status simulasi, bukan bukti on-chain.</p> : canConfirm(d) ? (
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Button size="lg" className="h-14 bg-success text-base font-bold text-success-foreground hover:bg-success/90" onClick={() => setPilih(d)}>
+              <Button size="lg" className="h-14 bg-success text-base font-bold text-success-foreground hover:bg-success/90" onClick={() => { setJenis("utuh"); setPilih(d); }}>
                 Saya Terima Utuh
               </Button>
               <Button size="lg" variant="outline" className="h-14 border-2 border-destructive text-base font-bold text-destructive hover:bg-destructive/5"
-                onClick={() => navigate({ to: "/penerima/lapor", search: { id: d.id } })}>
+                onClick={() => { setJenis("selisih"); setPilih(d); }}>
                 Nominal Tidak Sesuai
               </Button>
             </div>
@@ -110,13 +120,13 @@ function DistribusiSaya() {
               <dt className="text-muted-foreground">Nominal</dt><dd className="font-bold">{rupiah(pilih.nominal)}</dd>
               <dt className="text-muted-foreground">Tahap</dt><dd className="font-bold">{pilih.tahap}</dd>
               <dt className="text-muted-foreground">Jaringan</dt><dd className="font-bold">Solana Devnet</dd>
-              <dt className="text-muted-foreground">Pernyataan</dt><dd className="font-bold text-success">Diterima utuh</dd>
+              <dt className="text-muted-foreground">Pernyataan</dt><dd className="font-bold">{jenis === "utuh" ? "Diterima utuh" : "Nominal tidak sesuai"}</dd>
             </dl>
           )}
           <p className="text-sm text-muted-foreground">Wallet akan meminta persetujuan transaksi kecil (biaya devnet, bukan uang asli). Tidak pernah meminta seed phrase.</p>
           <DialogFooter>
             <Button size="lg" className="h-12 w-full bg-success font-bold text-success-foreground hover:bg-success/90" disabled={busy} onClick={konfirmasi}>
-              {busy ? "Menunggu tanda tangan…" : "Tanda Tangani"}
+              {busy ? "Menunggu tanda tangan…" : jenis === "selisih" ? "Lanjut Lapor Selisih" : "Tanda Tangani"}
             </Button>
           </DialogFooter>
         </DialogContent>

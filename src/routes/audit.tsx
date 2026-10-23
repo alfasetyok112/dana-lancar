@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { publicAudit } from "@/lib/aidtrace.functions";
 import { StatCard } from "@/components/StatCard";
-import { StatusBadge } from "@/components/StatusBadge";
+import { STATUS_VALUES } from "@/lib/confirmation";
+import { StatusBadge, STATUS_LABEL } from "@/components/StatusBadge";
 import { buildMemo, buildMemoV1, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
 import { TAHAP } from "@/schemas";
 import type { Distribusi, StatusDistribusi } from "@/types";
@@ -60,7 +61,7 @@ function AuditPublik() {
         id: r.id,
         hash: r.hash,
         jenis: r.status === "selisih" ? ("selisih" as const) : ("utuh" as const),
-        nominal: r.status === "selisih" ? (r.nominal_diterima ?? 0) : r.nominal,
+        nominal: r.status === "selisih" ? (r.nominal_dilaporkan ?? 0) : r.nominal,
       };
       const cocok = tx.memo === buildMemo({ ...base, tahap: r.tahap, nonce: r.nonce }) || tx.memo === buildMemoV1(base);
       setCek({ ditemukan: true, record: r, onchain: tx.ok, memoCocok: cocok, memo: tx.memo });
@@ -78,12 +79,14 @@ function AuditPublik() {
       </div>
 
       {s && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <StatCard label="Dicatat" value={s.dicatat} tone="primary" />
+          <StatCard label="Belum Dikonfirmasi" value={s.belum_dikonfirmasi} tone="warning" />
           <StatCard label="Total record" value={s.total} tone="primary" />
-          <StatCard label="Diterima utuh" value={s.diterima_utuh} tone="success" />
+          <StatCard label="Diterima utuh" value={s.diterima} tone="success" />
           <StatCard label="SELISIH" value={s.selisih} tone="destructive" />
-          <StatCard label="Menunggu" value={s.menunggu} tone="warning" />
-          <div className="col-span-2 rounded-2xl border bg-card p-4 shadow-soft lg:col-span-4">
+          <StatCard label="Disalurkan" value={s.disalurkan} tone="warning" />
+          <div className="col-span-2 rounded-2xl border bg-card p-4 shadow-soft lg:col-span-3">
             <p className="text-sm text-muted-foreground">Total tercatat <b className="text-foreground">{rupiah(s.totalNominal)}</b> · Dikonfirmasi diterima <b className="text-foreground">{rupiah(s.totalDiterima)}</b></p>
           </div>
         </div>
@@ -119,13 +122,11 @@ function AuditPublik() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <Select value={status} onValueChange={(v) => setStatus(v === "menunggu" || v === "diterima_utuh" || v === "selisih" ? v : "semua")}>
-          <SelectTrigger className="h-11 w-44"><SelectValue /></SelectTrigger>
+        <Select value={status} onValueChange={(v) => setStatus(v === "dicatat" || v === "disalurkan" || v === "diterima" || v === "selisih" || v === "belum_dikonfirmasi" ? v : "semua")}>
+          <SelectTrigger className="h-11 w-56"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="semua">Semua status</SelectItem>
-            <SelectItem value="menunggu">Menunggu</SelectItem>
-            <SelectItem value="diterima_utuh">Diterima Utuh</SelectItem>
-            <SelectItem value="selisih">SELISIH</SelectItem>
+            {STATUS_VALUES.map((v) => <SelectItem key={v} value={v}>{STATUS_LABEL[v]}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={tahap} onValueChange={setTahap}>
@@ -147,8 +148,8 @@ function AuditPublik() {
               <tr key={r.id} className="border-t">
                 <td className="p-3 font-mono">{shortId(r.id)}</td>
                 <td>{r.tahap}</td>
-                <td>{rupiah(r.nominal)}{r.status === "selisih" && <div className="text-xs font-semibold text-destructive">Diterima {rupiah(r.nominal_diterima ?? 0)}</div>}</td>
-                <td><StatusBadge status={r.status} />{r.is_dummy && <div className="text-xs text-muted-foreground">DATA DUMMY · Simulasi</div>}</td>
+                <td>{rupiah(r.nominal)}{r.status === "selisih" && <div className="text-xs font-semibold text-destructive">Diterima {rupiah(r.nominal_dilaporkan ?? 0)}</div>}</td>
+                <td><StatusBadge status={r.status} />{r.status === "belum_dikonfirmasi" && <div className="text-xs font-bold text-warning-foreground">Lewat 7 hari tanpa konfirmasi</div>}{r.is_dummy && <div className="text-xs text-muted-foreground">DATA DUMMY · Simulasi</div>}</td>
                 <td className="whitespace-nowrap">{new Date(r.confirmed_at ?? r.created_at).toLocaleString("id-ID")}</td>
                 <td className="font-mono">{r.tx_signature ? shortId(r.tx_signature, 10) : "-"}</td>
                 <td className="font-mono">{shortId(r.hash, 10)}</td>
