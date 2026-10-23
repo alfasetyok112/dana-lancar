@@ -10,6 +10,8 @@ import { useKonfirmasi } from "@/hooks/useKonfirmasi";
 import { laporSchema } from "@/schemas";
 import { rupiah, shortId } from "@/lib/solana";
 import { useMyDistribusi } from "./penerima.index";
+import { canConfirm } from "@/lib/confirmation";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/penerima/lapor")({
   validateSearch: (s: Record<string, unknown>) => z.object({ id: z.string().optional() }).parse(s),
@@ -33,7 +35,8 @@ function LaporSelisih() {
   const [nominal, setNominal] = useState("");
   const [catatan, setCatatan] = useState("");
   const [selesai, setSelesai] = useState(false);
-  const d = (q.data ?? []).find((x) => x.id === id && x.status === "menunggu" && !x.is_dummy);
+  const [review, setReview] = useState(false);
+  const d = (q.data ?? []).find((x) => x.id === id && canConfirm(x));
 
   if (q.isLoading) return <p className="text-muted-foreground">Memuat…</p>;
   if (selesai) {
@@ -48,7 +51,7 @@ function LaporSelisih() {
   if (!d) {
     return (
       <div className="mx-auto max-w-lg rounded-2xl border bg-card p-6 text-center shadow-soft">
-        <p>Pilih distribusi berstatus Menunggu dari halaman Distribusi Saya.</p>
+        <p>Pilih distribusi berstatus Disalurkan yang masih dalam batas konfirmasi 7 hari.</p>
         <Button asChild size="lg" className="mt-4"><Link to="/penerima">Distribusi Saya</Link></Button>
       </div>
     );
@@ -84,9 +87,19 @@ function LaporSelisih() {
         <Label htmlFor="c">Catatan singkat (jangan tulis data pribadi)</Label>
         <Textarea id="c" maxLength={280} value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="mis. Dipotong untuk biaya administrasi" />
       </div>
-      <Button size="lg" variant="destructive" className="h-14 w-full text-base font-bold" disabled={busy} onClick={lapor}>
+      <Button size="lg" variant="destructive" className="h-14 w-full text-base font-bold" disabled={busy} onClick={() => {
+        const parsed = laporSchema.safeParse({ nominal_diterima: n, catatan });
+        if (!nominal.trim() || !parsed.success || n === d.nominal) { toast.error("Isi nominal yang berbeda dari nominal tercatat"); return; }
+        setReview(true);
+      }}>
         {busy ? "Menunggu tanda tangan…" : "Tanda Tangani Laporan"}
       </Button>
+      <Dialog open={review} onOpenChange={(o) => { if (!busy) setReview(o); }}>
+        <DialogContent><DialogHeader><DialogTitle>Konfirmasi laporan selisih</DialogTitle><DialogDescription>Nominal Tidak Sesuai</DialogDescription></DialogHeader>
+          <dl className="grid grid-cols-2 gap-3"><dt>Tercatat</dt><dd className="font-bold">{rupiah(d.nominal)}</dd><dt>Dilaporkan</dt><dd className="font-bold text-destructive">{rupiah(n)}</dd><dt>Tahap</dt><dd>{d.tahap}</dd><dt>Jaringan</dt><dd>Solana Devnet</dd></dl>
+          <DialogFooter><Button variant="destructive" size="lg" disabled={busy} onClick={lapor}>{busy ? "Menunggu tanda tangan…" : "Tanda Tangani Laporan"}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
