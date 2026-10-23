@@ -1,5 +1,5 @@
 export type Role = "admin" | "penerima" | "publik";
-export type StatusDistribusi = "menunggu" | "diterima_utuh" | "selisih";
+export type StatusDistribusi = "dicatat" | "disalurkan" | "diterima" | "selisih" | "belum_dikonfirmasi";
 export type StatusVerifikasi = "belum" | "terverifikasi";
 
 export interface Penerima {
@@ -22,6 +22,9 @@ export interface Distribusi {
   hash: string;
   status: StatusDistribusi;
   nominal_diterima: number | null;
+  nominal_dilaporkan: number | null;
+  disalurkan_at: string | null;
+  nonce_used_at: string | null;
   catatan?: string | null;
   tx_signature: string | null;
   confirmed_at: string | null;
@@ -49,8 +52,10 @@ export interface AuthPayload {
 
 export interface Statistik {
   total: number;
-  menunggu: number;
-  diterima_utuh: number;
+  dicatat: number;
+  disalurkan: number;
+  diterima: number;
+  belum_dikonfirmasi: number;
   selisih: number;
   totalNominal: number;
   totalDiterima: number;

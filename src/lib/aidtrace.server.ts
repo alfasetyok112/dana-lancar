@@ -5,6 +5,15 @@ import type { AuthPayload } from "@/types";
 
 export const db = supabaseAdmin;
 
+/** Verifies the exact confirmation payload, independently of the cached login signature. */
+export function verifyConfirmationSignature(wallet: string, message: string, signature: string): void {
+  let valid = false;
+  try {
+    valid = nacl.sign.detached.verify(new TextEncoder().encode(message), bs58.decode(signature), bs58.decode(wallet));
+  } catch { /* Invalid encodings are rejected like invalid signatures. */ }
+  if (!valid) throw new Error("Tanda tangan konfirmasi tidak valid");
+}
+
 const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 /** Verify an ed25519 wallet signature over the AidTrace login message. */
