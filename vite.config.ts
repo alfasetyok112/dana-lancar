@@ -7,6 +7,13 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
+  vite: {
+    resolve: {
+      // Bare "buffer" is a Node builtin; explicitly resolve the browser package
+      // for both our polyfill and Solana's own named Buffer imports.
+      alias: [{ find: /^(?:node:)?buffer$/, replacement: "buffer/" }],
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

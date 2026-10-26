@@ -11,6 +11,7 @@
 
 ## AidTrace architecture
 - Wallet libraries load only in the browser via a lazy provider behind ClientOnly in __root; routes use the Solana-free `useAidWallet` facade so SSR never imports web3.js.
+- Resolve bare buffer and node:buffer imports to the browser buffer package in Vite, and explicitly import Buffer in wallet code; a global polyfill alone cannot repair dependencies whose named Buffer import is browser-externalized.
 - Seeded distribution statuses are explicitly marked as simulations using is_dummy; leave transaction signatures and confirmation times empty and reject their on-chain confirmation, so demonstrations never impersonate verified ledger evidence.
 - Confirmation and disbursement mutations use service-role-only transactional SQL functions after server wallet verification; ownership, unused nonce, deadline and append-only log insertion are atomic, so concurrent replay cannot report a second successful confirmation.
 - Verify the RPC genesis hash before sending or reading confirmation transactions, so a substituted non-devnet endpoint cannot be accepted.
