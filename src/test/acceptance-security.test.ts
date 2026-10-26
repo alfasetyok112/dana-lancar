@@ -13,7 +13,7 @@ function query(result: unknown) {
 const row = { id: 'distribution-1', penerima_id: 'recipient-1', nominal: 750000, tahap: 'Tahap 2', hash: 'salted-hash', nonce: 'nonce-1', nonce_used_at: null, status: 'disalurkan', is_dummy: false, disalurkan_at: new Date().toISOString() };
 const auth = { wallet: 'owner-wallet', message: 'signed-login', signature: 'signed-message' };
 const input = { auth, distribusi_id: row.id, nonce: row.nonce, message_signature: 'message-signature', tx_signature: 'devnet-signature', jenis: 'utuh' as const };
-function owned(r = row) { mocks.from.mockReturnValueOnce(query({ data: r })).mockReturnValueOnce(query({ data: { wallet_address: 'owner-wallet' } })); }
+function owned(r: Omit<typeof row, 'nonce_used_at'> & { nonce_used_at: string | null } = row) { mocks.from.mockReturnValueOnce(query({ data: r })).mockReturnValueOnce(query({ data: { wallet_address: 'owner-wallet' } })); }
 beforeEach(() => { vi.resetAllMocks(); mocks.verifyWallet.mockReturnValue('owner-wallet'); });
 describe('F-04 security boundaries', () => {
   it('reads only distributions belonging to the signed wallet', async () => {
