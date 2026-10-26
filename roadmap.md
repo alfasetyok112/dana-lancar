@@ -1,7 +1,7 @@
 # AidTrace acceptance
-- [ ] Implement F-04 five-status lifecycle, disbursement logging and owner-signed confirmations.
-- [ ] Implement seven-day expiry, demo acceleration and updated admin/public views.
-- [ ] Run lifecycle/security tests and verify available UI flows.
+- [x] Implement F-04 five-status lifecycle, disbursement logging and owner-signed confirmations.
+- [x] Implement seven-day expiry, demo acceleration and updated admin/public views.
+- [x] Run lifecycle/security tests and verify available public audit status filter; signed admin/recipient flow remains blocked below.
 - [x] Add eight fictional recipients and fifteen distributions across three stages and statuses without fabricated signatures.
 - [x] Add DATA DUMMY footer on every page.
 - [x] Test devnet restriction, recipient isolation, replay rejection, and public anonymity; fix gaps within the brief.

@@ -11,7 +11,7 @@ describe("Requested dummy acceptance data", () => {
   });
   it("has fifteen distributions with five of each requested status", () => {
     expect(seed.distribusi).toHaveLength(15);
-    for (const status of ["menunggu", "diterima_utuh", "selisih"]) {
+    for (const status of ["dicatat", "diterima", "selisih"]) {
       expect(seed.distribusi.filter(d => d.status === status)).toHaveLength(5);
     }
   });
