@@ -6,6 +6,7 @@ import {
   distribusiSchema,
   konfirmasiSchema,
   penerimaSchema,
+  tanyaAiSchema,
   walletSchema,
 } from "@/schemas";
 import { anchorMemo, buildMemo, fetchMemoTx } from "@/lib/solana";
@@ -250,4 +251,17 @@ export const adminSimpanAnchor = createServerFn({ method: "POST" })
     if (error) throw new Error(error.code === "23505" ? "Signature sudah dipakai" : error.message);
     await logAksi(actor, "anchor_harian", { tanggal: data.tanggal, tx: data.tx_signature, batch_hash: batchHash });
     return { ok: true, memo: anchorMemo({ tanggal: data.tanggal, batchHash, logHash, jumlah: Number(jumlah) }) };
+  });
+
+/** Asisten AI publik (Groq). Hanya membaca basis pengetahuan dan data audit publik; kunci API tetap di server. */
+export const tanyaAsisten = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => tanyaAiSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { jalankanAsisten } = await import("./aidtrace.ai.server");
+    let klien = "anon";
+    try {
+      const { getRequestHeader } = await import("@tanstack/react-start/server");
+      klien = getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() || getRequestHeader("cf-connecting-ip") || "anon";
+    } catch { /* Tanpa konteks request, semua klien berbagi satu batas. */ }
+    return jalankanAsisten({ pertanyaan: data.pertanyaan, kunci: data.kunci, klien });
   });

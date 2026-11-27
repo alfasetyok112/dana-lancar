@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { publicAudit } from "@/lib/aidtrace.functions";
 import { StatCard } from "@/components/StatCard";
+import { AsistenAI } from "@/components/AsistenAI";
 import { STATUS_VALUES } from "@/lib/confirmation";
 import { StatusBadge, STATUS_LABEL } from "@/components/StatusBadge";
 import { buildMemo, buildMemoV1, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
@@ -120,6 +121,8 @@ function AuditPublik() {
           </div>
         )}
       </div>
+
+      <AsistenAI />
 
       <div className="flex flex-wrap gap-2">
         <Select value={status} onValueChange={(v) => setStatus(v === "dicatat" || v === "disalurkan" || v === "diterima" || v === "selisih" || v === "belum_dikonfirmasi" ? v : "semua")}>

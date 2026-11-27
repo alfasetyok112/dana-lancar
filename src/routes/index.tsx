@@ -24,7 +24,7 @@ const LANGKAH = [
 ];
 
 function Landing() {
-  const { wallet, roles } = useWalletAuth();
+  const { wallet, roles, roleError } = useWalletAuth();
   return (
     <div className="space-y-10">
       <section className="hero-gradient rounded-3xl border px-6 py-12 text-center sm:py-16">
@@ -48,7 +48,12 @@ function Landing() {
                 <Link to="/penerima">Lihat Distribusi Saya</Link>
               </Button>
             )}
-            {roles.length === 0 && (
+            {roleError && (
+              <p role="alert" className="w-full text-sm font-semibold text-destructive">
+                Wallet terhubung, tetapi server gagal memeriksa peran: {roleError.includes("SUPABASE_SERVICE_ROLE_KEY") ? "SUPABASE_SERVICE_ROLE_KEY belum diisi di .env server." : roleError}
+              </p>
+            )}
+            {!roleError && roles.length === 0 && (
               <p className="text-sm text-muted-foreground">
                 Wallet belum terdaftar. Penerima didaftarkan oleh admin. <Link to="/admin" className="font-semibold text-primary underline">Masuk sebagai admin</Link>
               </p>

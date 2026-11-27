@@ -44,6 +44,33 @@ Admin catat distribusi (UUID, nominal, tahap) → Penerima connect wallet & liha
 
 This project was built with [Lovable](https://lovable.dev).
 
+## Menjalankan proyek
+
+Prasyarat: Node.js 20.6+ dan Phantom (mode Devnet).
+
+```sh
+npm i
+cp .env.example .env     # isi nilai Supabase (otomatis dari Lovable Cloud)
+npm run dev              # http://localhost:8080 atau port yang ditampilkan Vite
+npm test                 # unit test
+```
+
+### Asisten AI (Groq)
+
+Kotak "Tanya Asisten AI" ada di `/audit`: RAG kata kunci atas `src/lib/ai-knowledge.ts` + agent baca-saja yang bisa mengecek record publik ke devnet.
+
+1. Buat API key di <https://console.groq.com> (kedaluwarsa 30/90 hari).
+2. Isi `GROQ_API_KEY=...` di `.env` (hanya server; jangan pakai awalan `VITE_`, jangan commit, jangan tempel ke chat).
+3. Opsional: `GROQ_MODEL=openai/gpt-oss-120b` bila model default gagal memanggil tool.
+
+Tanpa key, pertanyaan di luar basis pengetahuan tetap dijawab otomatis tanpa memanggil AI; pertanyaan lain menampilkan pesan konfigurasi.
+Batas AI: hanya menjelaskan, tidak memvonis, tidak menandatangani, tidak menyimpan chat.
+
+### Dokumentasi Modul 6
+
+Diagram alur, klasifikasi data, threat model, security checklist, test plan, daftar perbaikan, dan AI usage log: [docs/MODUL-6.md](docs/MODUL-6.md).
+
+
 ## Build with Lovable
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/f2e82eea-c70a-4761-bd76-f42df22a4ee4).

@@ -47,6 +47,17 @@ export const konfirmasiSchema = z.object({
   catatan: z.string().trim().max(280).optional(),
 });
 
+export const tanyaAiSchema = z.object({
+  pertanyaan: z.string().trim().min(3, "Pertanyaan wajib diisi").max(500, "Pertanyaan maksimal 500 karakter"),
+  // Opsional: id (min 8 karakter), hash, atau signature record publik untuk dicek agent.
+  kunci: z
+    .string()
+    .trim()
+    .regex(/^[0-9A-Za-z-]{8,100}$/, "Kunci hanya huruf, angka, dan tanda hubung (8-100 karakter)")
+    .optional(),
+});
+export type TanyaAiInput = z.infer<typeof tanyaAiSchema>;
+
 export const anchorSchema = z.object({
   auth: authSchema,
   tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),

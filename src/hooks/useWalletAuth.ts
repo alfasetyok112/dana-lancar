@@ -38,6 +38,7 @@ export function useWalletAuth() {
     roles: role.data?.roles ?? [],
     adminExists: role.data?.adminExists ?? true,
     roleLoading: role.isLoading,
+    roleError: role.error instanceof Error ? role.error.message : null,
     refetchRole: role.refetch,
     getAuth,
   };
