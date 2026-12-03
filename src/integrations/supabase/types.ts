@@ -19,15 +19,16 @@ export type Database = {
           actor_wallet: string
           aksi: string
           created_at: string
-          detail: Json
+          detail: NonNullable<Json>
           hash: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           actor_wallet: string
           aksi: string
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           hash?: string | null
           id?: string
         }
@@ -35,7 +36,7 @@ export type Database = {
           actor_wallet?: string
           aksi?: string
           created_at?: string
-          detail?: Json
+          detail?: NonNullable<Json>
           hash?: string | null
           id?: string
         }
@@ -46,6 +47,7 @@ export type Database = {
           created_at: string
           wallet: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           wallet: string
@@ -67,6 +69,7 @@ export type Database = {
           tanggal: string
           tx_signature: string
         }
+        ComputedFields: never
         Insert: {
           admin_wallet: string
           batch_hash: string
@@ -111,6 +114,7 @@ export type Database = {
           tahap: string
           tx_signature: string | null
         }
+        ComputedFields: never
         Insert: {
           catatan?: string | null
           confirmed_at?: string | null
@@ -173,6 +177,7 @@ export type Database = {
           status_verifikasi: Database["public"]["Enums"]["status_verifikasi"]
           wallet_address: string
         }
+        ComputedFields: never
         Insert: {
           alamat_dummy?: string | null
           created_at?: string
@@ -213,6 +218,7 @@ export type Database = {
           tahap: string | null
           tx_signature: string | null
         }
+        ComputedFields: never
         Insert: {
           confirmed_at?: string | null
           created_at?: string | null
