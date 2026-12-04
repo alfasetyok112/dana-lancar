@@ -23,3 +23,4 @@
 - On-chain memos carry only cluster, distribusi id, salted hash, tahap, status, nominal and a per-record nonce; identity data stays off-chain. Why: brief forbids identity on-chain and nonces block signature replay.
 - admin_log is append-only and hash-chained by DB triggers; daily anchors store a Merkle root + log chain head verified from a devnet memo. Why: admins cannot deny or rewrite actions.
 - Recipient reads require a signed wallet login; public audit never returns recipient UUID, name or wallet. Why: prevents IDOR.
+- PostgreSQL generates recipient and distribution IDs, distribution hashes, and demo seed rows; UI forms never carry IDs. Why: keep identifiers unique and records consistent at the database boundary.

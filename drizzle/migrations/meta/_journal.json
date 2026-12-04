@@ -29,6 +29,13 @@
       "when": 1792757529944,
       "tag": "0003_recipient_confirmation_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796357652868,
+      "tag": "0004_unique_database_generated_seed_ids",
+      "breakpoints": true
     }
   ]
 }

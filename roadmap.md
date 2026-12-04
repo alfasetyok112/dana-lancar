@@ -8,3 +8,6 @@
 - [x] Run 19 tests and check public audit and mobile layout; anonymous direct reads return zero protected rows.
 - [ ] Verify admin create and recipient signed confirmation end-to-end with real devnet wallet approval; blocked by no connected signing wallet.
 - [ ] Time Explorer verification of a genuine confirmed record; blocked by no genuine devnet confirmation yet (seed statuses are simulations).
+- [ ] Replace fixed frontend seed fixtures with SQL seed rows using fresh database-generated UUIDs, preserving non-seed records.
+- [ ] Generate distribution IDs, salts and hashes on insert; verify success/error reporting and automatic list refresh.
+- [ ] Serve `/audit` from a public anonymous view that excludes recipient identity and notes; keep private tables inaccessible to browser roles.

@@ -120,7 +120,7 @@ export type Database = {
           confirmed_at?: string | null
           created_at?: string
           disalurkan_at?: string | null
-          hash: string
+          hash?: string
           id?: string
           is_dummy?: boolean
           message_signature?: string | null
@@ -130,7 +130,7 @@ export type Database = {
           nonce?: string
           nonce_used_at?: string | null
           penerima_id: string
-          salt: string
+          salt?: string
           status?: Database["public"]["Enums"]["status_distribusi"]
           status_konfirmasi?: string
           tahap: string
@@ -200,6 +200,58 @@ export type Database = {
       }
     }
     Views: {
+      distribusi_audit_public: {
+        Row: {
+          confirmed_at: string | null
+          created_at: string | null
+          disalurkan_at: string | null
+          hash: string | null
+          id: string | null
+          is_dummy: boolean | null
+          nominal: number | null
+          nominal_dilaporkan: number | null
+          nominal_diterima: number | null
+          nonce: string | null
+          nonce_used_at: string | null
+          status: string | null
+          tahap: string | null
+          tx_signature: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          disalurkan_at?: string | null
+          hash?: string | null
+          id?: string | null
+          is_dummy?: boolean | null
+          nominal?: number | null
+          nominal_dilaporkan?: number | null
+          nominal_diterima?: number | null
+          nonce?: string | null
+          nonce_used_at?: string | null
+          status?: never
+          tahap?: string | null
+          tx_signature?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          created_at?: string | null
+          disalurkan_at?: string | null
+          hash?: string | null
+          id?: string | null
+          is_dummy?: boolean | null
+          nominal?: number | null
+          nominal_dilaporkan?: number | null
+          nominal_diterima?: number | null
+          nonce?: string | null
+          nonce_used_at?: string | null
+          status?: never
+          tahap?: string | null
+          tx_signature?: string | null
+        }
+        Relationships: []
+      }
       distribusi_lifecycle: {
         Row: {
           confirmed_at: string | null
