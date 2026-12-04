@@ -48,7 +48,7 @@ export const PENGETAHUAN_LOKAL: readonly Catatan[] = [
     judul: "Cara memverifikasi bukti",
     jenis: "alur",
     kata_kunci: ["verifikasi", "explorer", "signature", "transaksi", "cek", "bukti", "periksa", "audit"],
-    isi: "Buka halaman Audit Publik, tempel id (minimal 8 karakter), hash, atau signature, lalu klik Verifikasi. Sistem mencocokkan memo di devnet dengan hash, status, dan nominal. Tautan Solana Explorer tersedia untuk pemeriksaan mandiri.",
+    isi: "Buka halaman Audit Publik, tempel id seperti di tabel (atau UUID lengkap), hash, atau signature, lalu klik Verifikasi. Sistem mencocokkan memo di devnet dengan hash, status, dan nominal. Tautan Solana Explorer tersedia untuk pemeriksaan mandiri.",
   },
   {
     id: "AT-06",

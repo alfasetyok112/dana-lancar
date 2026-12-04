@@ -10,7 +10,7 @@ import { StatCard } from "@/components/StatCard";
 import { AsistenAI } from "@/components/AsistenAI";
 import { STATUS_VALUES } from "@/lib/confirmation";
 import { StatusBadge, STATUS_LABEL } from "@/components/StatusBadge";
-import { buildMemo, buildMemoV1, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
+import { buildMemo, buildMemoV1, cocokId, explorerTx, fetchMemoTx, rupiah, shortId } from "@/lib/solana";
 import { TAHAP } from "@/schemas";
 import type { Distribusi, StatusDistribusi } from "@/types";
 
@@ -52,7 +52,7 @@ function AuditPublik() {
   async function verifikasi() {
     const key = cari.trim();
     if (!key) return;
-    const r = (q.data?.rows ?? []).find((x) => x.id.startsWith(key) || x.hash === key || x.tx_signature === key);
+    const r = (q.data?.rows ?? []).find((x) => x.hash === key || x.tx_signature === key || cocokId(x.id, key));
     if (!r) return setCek({ ditemukan: false });
     if (!r.tx_signature) return setCek({ ditemukan: true, record: r });
     setChecking(true);
@@ -95,7 +95,7 @@ function AuditPublik() {
 
       <div className="rounded-2xl border-2 border-primary/30 bg-card p-5 shadow-soft">
         <h2 className="font-bold">Verifikasi satu record</h2>
-        <p className="text-sm text-muted-foreground">Tempel ID (minimal 8 karakter awal), hash, atau signature transaksi.</p>
+        <p className="text-sm text-muted-foreground">Tempel ID (seperti di tabel, mis. a1d0…0003, atau UUID lengkap), hash, atau signature transaksi.</p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <Input className="h-12 font-mono" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="mis. 3f9a2b1c" />
           <Button size="lg" className="h-12 font-bold" disabled={checking} onClick={verifikasi}>{checking ? "Memeriksa…" : "Verifikasi"}</Button>

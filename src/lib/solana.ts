@@ -11,8 +11,24 @@ export function explorerTx(sig: string): string {
   return `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * UUID ditampilkan sebagai "awal…akhir" karena ID dummy berbagi awalan yang sama (mis. a1d00001-...).
+ * Nilai lain (hash, signature) tetap dipotong dari depan.
+ */
 export function shortId(id: string, n = 8): string {
+  if (UUID_RE.test(id)) return `${id.slice(0, 4)}…${id.slice(-4)}`;
   return id.length <= n ? id : id.slice(0, n);
+}
+
+/** Cocokkan UUID dengan kunci pengguna: awalan, akhiran, bagian di tengah (min 8 karakter), atau format "awal…akhir". */
+export function cocokId(id: string, key: string): boolean {
+  const k = key.trim().toLowerCase();
+  const lower = id.toLowerCase();
+  const pendek = /^([0-9a-f]{4})[….]{1,3}([0-9a-f]{4})$/.exec(k);
+  if (pendek) return lower.startsWith(pendek[1] ?? "~") && lower.endsWith(pendek[2] ?? "~");
+  return k.length >= 8 && lower.includes(k);
 }
 
 export function shortAddr(a: string): string {

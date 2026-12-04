@@ -1,7 +1,7 @@
 // SERVER ONLY. Memegang GROQ_API_KEY. Jangan diimpor dari kode browser.
 // Agent bersifat read-only: tidak ada wallet, keypair, atau tool yang menulis data.
 import { db } from "./aidtrace.server";
-import { buildMemo, buildMemoV1, explorerTx, fetchMemoTx, shortId } from "./solana";
+import { buildMemo, buildMemoV1, cocokId, explorerTx, fetchMemoTx, shortId } from "./solana";
 import {
   PESAN_BELUM_ADA,
   PESAN_DITOLAK,
@@ -91,7 +91,7 @@ async function cekRecordAudit(kunci: string): Promise<Record<string, unknown>> {
     .limit(500);
   if (error) return { error: "Data audit tidak dapat dibaca." };
   const rows = (data ?? []) as unknown as Distribusi[];
-  const r = rows.find((x) => x.id.startsWith(kunci) || x.hash === kunci || x.tx_signature === kunci);
+  const r = rows.find((x) => cocokId(x.id, kunci) || x.hash === kunci || x.tx_signature === kunci);
   if (!r) return { ditemukan: false };
   const dasar = {
     ditemukan: true,
